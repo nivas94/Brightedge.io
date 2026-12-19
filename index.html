@@ -1,0 +1,843 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BrightEdge AI Home prototype</title>
+<meta name="claude:search" content="A clickable prototype of a conversational AI home screen for BrightEdge, an SEO and AI-search platform. Switch between a novice marketer and an expert SEO, first visit or returning, ask questions answered live by Claude, take a next step, and inspect or edit what the assistant remembers. Styled like a Material UI enterprise app with a left navigation, navy text and blue accents.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20,300,0,0&display=block" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#F9F9FA,#10151d);--card:light-dark(#fff,#18202b);--ink:light-dark(#172B4D,#e4eaf3);--ink2:light-dark(#666E8C,#9aa6ba);
+--line:light-dark(#e3e7ee,#2a3442);--blue:light-dark(#2379BF,#4a9be0);--dblue:light-dark(#1E67A3,#6fb0ea);--cyan:#009DDA;
+--pale:light-dark(#EEF5FB,#1b2a3a);--navtop:light-dark(#fff,#141b25);--navbot:light-dark(#E9F2FB,#17263a);
+--up:light-dark(#1b8a4c,#4cc985);--down:light-dark(#d23b3b,#ff7b7b);--warn:light-dark(#FFF6E0,#3a3020);--demo:light-dark(#172B4D,#0a0e14)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;height:100vh;display:flex;flex-direction:column;background:var(--bg);color:var(--ink);font:14px/1.5 Roboto,"Helvetica Neue",Helvetica,Arial,sans-serif;overflow-x:clip}
+button{font:inherit;cursor:pointer}
+button:focus-visible,input:focus-visible,a:focus-visible,select:focus-visible{outline:2px solid var(--cyan);outline-offset:2px}
+a{color:var(--dblue)}
+h1,h2,h3{margin:0;font-weight:400}
+.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:150px;z-index:30;display:flex;gap:12px;align-items:center;max-width:min(640px,calc(100vw - 32px));background:#172B4D;color:#fff;border-radius:4px;padding:10px 8px 10px 16px;box-shadow:0 6px 18px rgba(10,20,40,.35);font-size:13.5px}
+.toast .rcpt{color:#8fd3f7;font-weight:500;font-size:13.5px;margin-left:4px}
+.toast code{background:#ffffff26;color:#fff}
+.toast[hidden]{display:none}
+.illus{display:inline-block;font-size:10.5px;font-weight:500;letter-spacing:.3px;text-transform:uppercase;padding:1px 6px;border-radius:3px;border:1px dashed light-dark(#b26a00,#f3c56b);color:light-dark(#8a5a00,#f3c56b);background:light-dark(#fff8e6,#3a3020);margin-left:6px;vertical-align:middle;line-height:1.6}
+.conf .illus{margin-left:0}
+.mods{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:8px;margin:12px 0 4px}
+.mod{display:flex;flex-direction:column;align-items:flex-start;gap:2px;text-align:left;background:var(--card);border:1px solid var(--line);border-radius:4px;padding:10px 12px;color:var(--ink);cursor:pointer;font:inherit}
+.mod:hover{border-color:var(--primary)}.mod .ms{color:var(--primary);font-size:20px}
+details.more{margin:12px 0}details.more>summary{cursor:pointer;font-weight:500;color:var(--primary);padding:8px 0}
+.lc{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px;margin:6px 0 10px;font-size:11.5px;text-align:center;counter-reset:lc}.lc span{padding:4px 2px;border-radius:4px;background:light-dark(#eef4fa,#1d2a3a);line-height:1.25}.lc i{display:none}
+.menuB{display:none;background:none;border:1px solid var(--line);border-radius:4px;padding:4px 6px;color:var(--ink)}
+.helpP{position:fixed;right:20px;top:64px;z-index:9;width:min(380px,calc(100vw - 40px));background:var(--card);border:1px solid var(--line);border-radius:8px;box-shadow:0 12px 30px rgba(10,20,40,.25);padding:14px 16px;font-size:13px}
+.inv{display:flex;gap:12px;align-items:flex-start;justify-content:space-between;padding:10px 0;border-top:1px solid var(--line)}.inv:first-of-type{border-top:0}.inv .btn{flex:none}
+#pTitle{order:1;flex:1 1 calc(100% - 90px);min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-right:6px}.ah .sp{display:none}.ah{flex-wrap:wrap;row-gap:8px}#pClose{order:2}#aiPill{order:3}#pRecent{order:4;margin-left:auto}#pNew{order:5}
+.invh>div{flex:1;min-width:0}.asst-open .ask .sugs{display:none}.asst-open #fabL{display:none}.asst-open .fab{padding:10px 12px}.asst-open .ask{padding-right:84px!important}.asst-open #dialLab{display:none}.ask .sugs{scrollbar-width:none}.aipill{white-space:nowrap}.ah .ab{white-space:nowrap}
+.invh{display:flex;gap:8px;align-items:center;padding:8px 10px;margin:0 0 10px;border:1px solid var(--line);border-radius:4px;background:light-dark(#f4f8fc,#1b2634)}.invh .ms{color:var(--primary)}
+.helpP ul{margin:8px 0;padding-left:18px}.helpP li{margin:4px 0}
+.tag.scr{background:light-dark(#f0f1f4,#2a3442);color:var(--ink2)}
+.aipill{font-size:11px;padding:2px 8px;border-radius:10px;font-weight:500}.aipill.on{background:light-dark(#e6f6fd,#12324a);color:light-dark(#0b6b93,#7fd0f5)}.aipill.off{background:light-dark(#f0f1f4,#2a3442);color:var(--ink2)}
+.dsec{font-size:14px;font-weight:500;margin:20px 0 8px;padding-top:12px;border-top:1px solid var(--line)}.dsec:first-of-type{border-top:0;padding-top:0;margin-top:14px}
+.thread[hidden],#recent[hidden]{display:none}
+.bl .why{display:block;margin-top:2px}
+.tx{background:none;border:0;color:#fff;opacity:.8;font-size:20px;width:32px;height:32px;flex:none}
+.convh{font-size:13px;text-transform:uppercase;letter-spacing:.3px;color:var(--ink2);font-weight:500;margin:8px 0 10px;padding-top:12px;border-top:1px solid var(--line)}
+.asst{position:fixed;top:0;right:0;bottom:0;width:420px;z-index:7;background:var(--card);border-left:1px solid var(--line);box-shadow:-6px 0 18px rgba(23,43,77,.08);display:flex;flex-direction:column}
+.asst[hidden]{display:none}
+.asst-open .main{padding-right:420px}
+.afoot{display:none}
+.actx{display:flex;flex-wrap:nowrap;gap:6px;align-items:flex-start;line-height:1.45;font-size:12.5px;color:var(--ink2);margin:0 0 6px;max-width:1052px;background:var(--card);border:1px solid var(--line);border-radius:4px;padding:6px 10px}.actx .ms{font-size:16px;color:var(--primary)}.actx[hidden]{display:none}
+.asst-open .fab{right:440px}
+.asst-open .toast{left:calc(50% - 210px)}
+.ah{display:flex;align-items:center;gap:8px;padding:12px 12px 12px 16px;border-bottom:1px solid var(--line)}
+.ah b{font-weight:500;font-size:15px}.ah .sp{flex:1}
+.spark.sm{width:26px;height:26px;font-size:11px}
+.ab{display:inline-flex;align-items:center;gap:4px;background:none;border:1px solid var(--line);color:var(--ink);border-radius:16px;padding:5px 10px;font-size:12.5px;min-height:32px}
+.ab .ms{font-size:16px;width:16px}.ab[aria-pressed=true]{background:var(--pale);border-color:var(--blue);color:var(--dblue)}
+.dx3{background:none;border:0;font-size:22px;color:var(--ink2);width:36px;height:36px}
+.abody{flex:1;overflow-y:auto;padding:14px 16px}
+.abody .thread{margin:0}.abody .msg.u{max-width:88%}.abody .msg.a{padding:12px 14px}
+.afoot{border-top:1px solid var(--line);padding:10px 12px}
+.afoot .sugs{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px}.afoot .chip{min-height:32px;padding:5px 12px;font-size:12.5px}
+.afoot form{display:flex;gap:8px;border:1px solid var(--blue);border-radius:6px;padding:4px}
+.afoot input{flex:1;border:0;background:none;color:var(--ink);font:15px Roboto,sans-serif;padding:8px;outline:none}
+.rh{margin:0 0 4px;font-size:14px;font-weight:500}
+.ri{display:flex;justify-content:space-between;gap:10px;width:100%;text-align:left;background:none;border:1px solid var(--line);border-radius:4px;padding:10px 12px;margin-bottom:6px;color:var(--ink);font-size:13.5px}
+.ri:hover{background:var(--pale)}
+.secth{display:flex;align-items:center;gap:6px;font-size:13px;text-transform:uppercase;letter-spacing:.3px;color:var(--ink2);font-weight:500;margin:20px 0 10px}
+.secth .ms{font-size:16px;width:16px}
+.card.pin{border-top:3px solid var(--blue)}
+.pinempty{display:flex;gap:12px;align-items:flex-start;border-style:dashed;background:none;box-shadow:none}.pinempty .ms{font-size:20px;width:20px;color:var(--blue)}
+.card.pin .ans table{margin-top:6px}
+@media(max-width:1280px){.asst{width:min(460px,100%);bottom:92px;border-bottom:1px solid var(--line);box-shadow:-10px 0 30px rgba(23,43,77,.18)}.asst-open .main{padding-right:0}.asst-open .fab{display:none}.asst-open .ask{padding-right:24px!important}}
+@media(max-width:900px){.asst{width:100%}.asst-open .ask{position:fixed;left:0;right:0;bottom:0;z-index:8;background:var(--bg)}}
+@keyframes asIn{from{transform:translateX(24px);opacity:0}to{transform:none;opacity:1}}.asst.anim{animation:asIn .18s ease-out}@media(prefers-reduced-motion:reduce){.asst.anim{animation:none}}
+/* floating prototype controls */
+.fab{position:fixed;right:20px;bottom:20px;z-index:8;display:flex;align-items:center;gap:6px;background:var(--demo);color:#fff;border:0;border-radius:24px;padding:10px 16px 10px 12px;min-height:44px;font-size:13px;font-weight:500;box-shadow:0 6px 16px rgba(23,43,77,.3)}
+.fab .ms{font-size:20px;width:20px}
+.demoP{position:fixed;right:20px;bottom:76px;z-index:8;width:min(400px,calc(100vw - 40px));max-height:calc(100vh - 180px);overflow:auto;background:var(--demo);color:#fff;border-radius:10px;padding:14px 16px;box-shadow:0 12px 30px rgba(10,20,40,.35);font-size:13px}
+.dph{display:flex;align-items:center;margin-bottom:6px}.dph b{font-weight:500;font-size:14px}
+.dx2{margin-left:auto;background:none;border:0;color:#fff;font-size:22px;width:36px;height:36px;opacity:.8}
+.drow{display:grid;grid-template-columns:110px 1fr;gap:10px;align-items:center;padding:6px 0}.drow>span:first-child{opacity:.8}
+.seg{display:inline-flex;border:1px solid #ffffff55;border-radius:20px;overflow:hidden;justify-self:start}
+.seg button{background:none;border:0;color:#fff;padding:7px 14px;min-height:36px}
+.seg button[aria-pressed=true]{background:#fff;color:#172B4D;font-weight:500}
+.lnk{background:none;border:1px solid #ffffff55;color:#fff;border-radius:4px;padding:7px 12px;justify-self:start;display:inline-flex;gap:6px;align-items:center}
+.lnk[aria-pressed=true]{background:#ffffff1f}
+.lnk .ms{font-size:16px;width:16px}
+.dabout{margin-top:8px;border-top:1px solid #ffffff33;padding-top:10px}
+.dabout summary{cursor:pointer;display:flex;gap:6px;align-items:center;font-weight:500;color:#9fd8f5}
+.dabout summary .ms{font-size:16px;width:16px}
+.dabout ul{padding-left:18px;margin:6px 0 0}.dabout li{margin-bottom:6px;line-height:1.45}
+.dabout code{background:#ffffff26;color:#fff}
+/* shell */
+.app{display:grid;grid-template-columns:240px minmax(0,1fr);flex:1;min-height:0}
+.nav{position:relative;z-index:5;height:100%;min-height:0;background:linear-gradient(var(--navtop) 0%,light-dark(#F6FAFD,#151f2c) 40%,var(--navbot) 100%);border-right:1px solid var(--line);display:flex;flex-direction:column;font-size:13px;color:var(--ink)}
+.ms{font-family:"Material Symbols Outlined";font-weight:300;font-size:17px;line-height:1;width:18px;flex:none;overflow:hidden;font-feature-settings:"liga";-webkit-font-smoothing:antialiased}
+.logo{display:flex;flex-direction:column;align-items:center;gap:3px;padding:12px 0 8px}
+.logo .lg{background:#0aa0dc;color:#fff;font-size:6px;font-weight:700;letter-spacing:.3px;width:38px;height:38px;display:grid;place-items:center;border-radius:2px}
+.logo .pw{font-size:9.5px;color:var(--ink)}.logo .pw b{color:#0a78c2;font-weight:700;letter-spacing:.3px}
+.nav .s{display:flex;gap:8px;align-items:center;margin:4px 14px 10px;border:1px solid light-dark(#c9d2df,#33414f);border-radius:4px;padding:6px 10px;color:var(--ink2);background:var(--card);font-size:13.5px}
+.list{flex:1;overflow-y:auto;padding:0 6px 8px 8px;scrollbar-width:thin;scrollbar-color:light-dark(#172B4D,#9aa6ba) transparent}
+.list::-webkit-scrollbar{width:5px}.list::-webkit-scrollbar-thumb{background:light-dark(#172B4D,#9aa6ba);border-radius:3px}
+.nav h4{margin:6px 0 2px 4px;font-size:13px;font-weight:700}
+.nav a,.nav .it{display:flex;align-items:center;gap:8px;color:var(--ink);text-decoration:none;padding:4px 8px 4px 10px;border-radius:3px;width:100%;background:none;border:0;font:inherit;text-align:left;min-height:28px}
+.nav .it:hover,.nav a:hover{background:light-dark(#e3eef8,#1f3247)}
+.nav .it.on{color:var(--dblue);font-weight:500}
+.nav .it .chev{margin-left:auto;font-size:18px;width:18px}
+.nav .it[aria-expanded=true]{background:light-dark(#d8e8f6,#21364d)}
+.nfoot{border-top:1px solid var(--line);padding:6px 8px 8px}
+.nfoot .me{display:flex;align-items:center;gap:8px;padding:5px 10px}
+.av{width:22px;height:22px;border-radius:50%;background:var(--dblue);color:#fff;display:grid;place-items:center;font-size:12px;font-weight:500;flex:none}
+.pwr{color:#e53935;margin-left:auto}
+.col{display:flex;align-items:center;justify-content:center;gap:6px;width:100%;background:none;border:0;color:var(--ink);font-size:12px;padding:6px 0;min-height:32px}
+.fly{position:absolute;left:226px;z-index:20;background:var(--card);border:1px solid var(--line);border-radius:4px;box-shadow:0 8px 10px 1px rgba(23,43,77,.14),0 3px 14px 2px rgba(23,43,77,.12);padding:8px 0;min-width:210px}
+.fly h5{display:flex;gap:8px;align-items:center;margin:0 14px 6px;font-size:17px;font-weight:400}
+.fly h5 .ms{font-size:20px;width:22px}
+.fly a{padding:6px 16px;font-size:13px;border-radius:0}
+.nav.mini{width:64px}.app.mini{grid-template-columns:64px minmax(0,1fr)}
+.nav.mini .lbl,.nav.mini h4,.nav.mini .chev,.nav.mini .pw,.nav.mini .pwr{display:none}
+.nav.mini .s{justify-content:center;margin:4px 8px 10px;padding:6px}
+.nav.mini a,.nav.mini .it{justify-content:center;padding:6px 0}
+.nav.mini .col .ms{transform:scaleX(-1)}
+.nav.mini .fly{left:58px}
+.main{display:flex;flex-direction:column;height:100%;overflow-y:auto}
+.top{display:flex;flex-wrap:wrap;gap:10px;align-items:center;padding:12px 24px;background:var(--card);border-bottom:1px solid var(--line)}
+.top h1{font-size:18px;display:flex;gap:8px;align-items:center}
+.top .sub{font-size:12px;color:var(--ink2)}
+.top .r{margin-left:auto;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.dial{display:inline-flex;border:1px solid var(--blue);border-radius:4px;overflow:hidden}
+.dial button{background:none;border:0;color:var(--blue);padding:7px 12px;min-height:36px;font-size:13px}
+.dial button[aria-pressed=true]{background:var(--blue);color:#fff;font-weight:500}
+.ob{background:none;border:1px solid var(--blue);color:var(--blue);border-radius:4px;padding:7px 12px;font-size:13px;min-height:36px;font-weight:500;text-transform:uppercase}
+.help{background:var(--dblue);color:#fff;border:0;border-radius:20px;padding:8px 16px;font-weight:700}
+.wrap{padding:20px 24px 140px;max-width:1100px;width:100%}
+/* cards */
+.card{background:var(--card);border:1px solid var(--line);border-radius:4px;box-shadow:0 3px 5px rgba(0,0,0,.03);padding:18px;margin-bottom:16px}
+.card h2{font-size:18px;margin-bottom:6px}
+.card h3{font-size:15px;font-weight:500;margin-bottom:4px}
+.muted{color:var(--ink2)}
+.small{font-size:12px}
+.hello{display:flex;gap:14px;align-items:flex-start}
+.spark{flex:none;width:36px;height:36px;border-radius:50%;background:linear-gradient(135deg,var(--cyan),var(--blue));display:grid;place-items:center;color:#fff;font-weight:700}
+.hello h2{font-size:22px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.ask{padding-right:190px!important}td .btn{white-space:nowrap}.helpP .bh{display:flex;align-items:center;justify-content:space-between}
+.chip{background:var(--card);border:1px solid var(--blue);color:var(--blue);border-radius:18px;padding:8px 14px;min-height:38px;font-size:13px}
+.chip:hover{background:var(--pale)}
+.btn{background:var(--blue);color:#fff;border:0;border-radius:4px;padding:9px 16px;min-height:40px;font-weight:500}
+.btn.ghost{background:none;color:var(--blue);border:1px solid var(--blue)}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:12px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
+.kpi{border:1px solid var(--line);border-radius:4px;padding:14px;background:var(--card)}
+.kpi .lab{font-size:12px;text-transform:uppercase;color:var(--ink2)}
+.kpi .big{font-size:32px;font-weight:300;line-height:1.15}
+.d{font-size:12px;margin-left:6px}.up{color:var(--up)}.dn{color:var(--down)}
+.why{background:none;border:0;color:var(--dblue);padding:4px 0;font-size:12.5px;text-decoration:underline}
+.explain{background:var(--pale);border-radius:4px;padding:10px 12px;margin-top:8px;font-size:13px}
+.next{border-left:0;background:linear-gradient(90deg,var(--pale),var(--card))}
+.tag{display:inline-block;font-size:11px;padding:2px 8px;border-radius:10px;background:var(--pale);color:var(--dblue);font-weight:500;margin-right:6px}
+.tag.warn{background:var(--warn);color:light-dark(#8a5a00,#f3c56b)}
+.gap{background:var(--warn);border-color:transparent}
+table{border-collapse:collapse;width:100%;font-size:13px}
+th{text-align:left;font-weight:500;color:var(--ink2);font-size:12px;border-bottom:1px solid var(--line);padding:6px 8px}
+td{border-bottom:1px solid var(--line);padding:7px 8px;vertical-align:top}
+.scroll{overflow-x:auto}
+.bars div{display:grid;grid-template-columns:110px minmax(0,1fr) 44px;gap:8px;align-items:center;margin:4px 0;font-size:13px}
+.bars i{display:block;height:12px;border-radius:2px;background:var(--cyan)}
+.bars .me i{background:var(--blue)}
+.done{border-color:var(--up)}
+.done h3::before{content:"✓ ";color:var(--up)}
+/* thread */
+.thread{display:flex;flex-direction:column;gap:12px;margin-bottom:16px}
+.msg{max-width:860px}
+.msg.u{align-self:flex-end;background:var(--blue);color:#fff;border-radius:14px 14px 2px 14px;padding:9px 14px;max-width:80%}
+.msg.a{background:var(--card);border:1px solid var(--line);border-radius:4px;padding:14px 16px}
+.msg.sys{align-self:center;background:var(--pale);color:var(--dblue);border-radius:16px;padding:7px 14px;font-size:13px;text-align:center}
+.foot{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;margin-top:10px;padding-top:8px;border-top:1px dashed var(--line);font-size:12px;color:var(--ink2)}
+.rcpt{background:none;border:0;color:var(--dblue);padding:0;font-size:12px;text-decoration:underline dotted}
+.fb{background:none;border:1px solid var(--line);border-radius:12px;padding:3px 10px;font-size:12px;color:var(--ink2)}
+/* ask */
+.ask{position:sticky;bottom:0;background:linear-gradient(transparent,var(--bg) 30%);padding:20px 24px 16px;margin-top:auto}
+.ask form{display:flex;gap:8px;max-width:1052px;background:var(--card);border:1px solid var(--blue);border-radius:6px;padding:6px;box-shadow:0 5px 14px rgba(23,43,77,.12)}
+.ask input{flex:1;border:0;background:none;color:var(--ink);font:16px Roboto,sans-serif;padding:8px 10px;outline:none}
+.ask .sugs{display:flex;gap:8px;overflow-x:auto;max-width:1052px;margin-bottom:8px;padding-bottom:2px}
+.ask .sugs .chip{flex:none;background:var(--card)}
+/* drawer */
+.scrim{position:fixed;inset:0;background:#0006;display:none;z-index:9}
+.drawer{position:fixed;top:0;right:0;bottom:0;width:min(440px,100%);background:var(--card);border-left:1px solid var(--line);z-index:10;transform:translateX(100%);transition:transform .2s;display:flex;flex-direction:column}
+.open .scrim{display:block}.open .drawer{transform:none}
+.dh{padding:16px 18px;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:10px}
+.dh h2{font-size:18px}
+.dh .x{margin-left:auto;background:none;border:0;font-size:22px;color:var(--ink2);width:44px;height:44px}
+.db{padding:14px 18px;overflow:auto;flex:1}
+.db h4{margin:16px 0 6px;font-size:12px;text-transform:uppercase;color:var(--ink2);font-weight:500}
+.mi{border:1px solid var(--line);border-radius:4px;padding:10px 12px;margin-bottom:8px}
+.mi.hl{border-color:var(--cyan);box-shadow:0 0 0 2px var(--cyan)}
+.mi .v{font-weight:500}
+.mi .src{font-size:12px;color:var(--ink2)}
+.mi .acts{display:flex;gap:6px;margin-top:6px;flex-wrap:wrap}
+.mi .acts button{background:none;border:1px solid var(--line);border-radius:4px;padding:4px 10px;font-size:12px;color:var(--ink);min-height:32px}
+.mi input,.mi select{width:100%;font:16px Roboto,sans-serif;padding:6px 8px;border:1px solid var(--blue);border-radius:4px;background:var(--card);color:var(--ink)}
+.sugg{border-style:dashed}
+.sw{display:flex;align-items:center;gap:10px;justify-content:space-between;padding:10px 12px;background:var(--pale);border-radius:4px}
+.sw+.sw{margin-top:8px}.sw>span:first-child{flex:1;min-width:0}.sw .btn{flex:none;min-width:96px;justify-content:center}
+.about{max-width:1052px}
+.live{background:light-dark(#e6f6fd,#12324a);color:light-dark(#0b6b93,#7fd0f5)}
+.ans p{margin:0 0 8px}.ans ul{margin:0 0 8px;padding-left:20px}
+.think{color:var(--ink2);font-style:italic}
+.about summary{cursor:pointer;color:var(--dblue);font-weight:500}
+.srcl{display:flex;flex-wrap:wrap;gap:4px 6px;align-items:center;font-size:11.5px;color:var(--ink2);margin-top:10px}
+.srcl .ms{font-size:14px;width:14px}.srcl b{font-weight:500;color:var(--ink)}
+.conf{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:10px}.conf .tag{margin:0}
+.bh{display:flex;gap:10px;align-items:baseline;justify-content:space-between;flex-wrap:wrap}
+.brief{border-left:3px solid var(--cyan)}
+.bl{display:grid;grid-template-columns:120px minmax(0,1fr);gap:12px;padding:10px 0;border-top:1px solid var(--line)}
+.bl .k{font-size:12px;text-transform:uppercase;letter-spacing:.3px;color:var(--ink2);font-weight:500;padding-top:2px}
+.bl .srcl{margin-top:3px}
+.prog{height:6px;background:var(--line);border-radius:3px;overflow:hidden;margin-top:10px}.prog i{display:block;height:100%;background:var(--up)}
+.stp{display:grid;grid-template-columns:28px minmax(0,1fr) auto;gap:12px;padding:12px 0;border-top:1px solid light-dark(#f0e2bd,#4a3d26);align-items:start}
+.num{width:24px;height:24px;border-radius:50%;border:1px solid var(--ink2);display:grid;place-items:center;font-size:12px}.num.ok{background:var(--up);border-color:var(--up);color:#fff}
+.st{font-size:13px;font-weight:500;white-space:nowrap}.st.ok{color:var(--up)}.st.wait{color:light-dark(#8a5a00,#f3c56b)}
+.chip.cmd,code{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12.5px}
+code{background:var(--pale);padding:1px 5px;border-radius:3px}
+.msg.u code{background:#ffffff33;color:#fff}
+@media(max-width:600px){.bl{grid-template-columns:1fr;gap:2px}.stp{grid-template-columns:28px minmax(0,1fr)}.stp>div:last-child{grid-column:2}}
+@media(max-width:900px){.app{grid-template-columns:1fr}.nav{display:none}.menuB{display:inline-flex}.app.navopen .nav{display:flex;position:fixed;left:0;top:0;bottom:0;width:240px;z-index:12;box-shadow:0 0 30px rgba(0,0,0,.3)}.wrap,.top,.ask{padding-left:14px;padding-right:14px}.fab{bottom:16px}}
+@media(prefers-reduced-motion:reduce){.drawer{transition:none}}
+@media(max-width:900px){.ask{padding-right:84px!important}#fabL{display:none}.fab{padding:10px 12px}.demoP{bottom:70px}}
+</style>
+</head>
+<body>
+
+<div class="app" id="app">
+  <nav class="nav" id="nav" aria-label="BrightEdge navigation">
+    <div class="logo"><span class="lg">BRIGHTEDGE</span><span class="pw">Powered by <b>BRIGHTEDGE</b></span></div>
+    <div class="s"><span class="ms">search</span><span class="lbl">Search</span></div>
+    <div class="list" id="navList"></div>
+    <div class="nfoot">
+      <a href="#"><span class="ms">help</span><span class="lbl">Help</span></a>
+      <a href="#"><span class="ms">settings</span><span class="lbl">Settings</span></a>
+      <div class="me"><span class="av">T</span><span class="lbl">Test User</span><span class="ms pwr">power_settings_new</span></div>
+      <button class="col" id="navCol"><span class="ms">first_page</span><span class="lbl">COLLAPSE</span></button>
+    </div>
+    <div class="fly" id="fly" hidden></div>
+  </nav>
+  <div class="main">
+    <header class="top">
+      <button class="menuB" id="menuB" aria-label="Open navigation" aria-expanded="false"><span class="ms">menu</span></button><div><h1>Home</h1><div class="sub">Your workspace for search performance and action</div></div>
+      <div class="r">
+        <span class="small muted" id="dialLab">Guidance</span>
+        <span class="dial" id="dial" role="group" aria-labelledby="dialLab"><button data-l="guided">Guided</button><button data-l="balanced">Balanced</button><button data-l="direct">Expert</button></span>
+        <button class="ob" id="memBtn">What I remember</button>
+        <button class="help" type="button" id="helpB" aria-expanded="false" aria-controls="helpP">? Help</button>
+      </div>
+    </header>
+    <div class="wrap">
+      <div id="hello"></div>
+      <div id="cards"></div>
+      
+    </div>
+    <div class="ask">
+      <div class="actx" id="askCtx" hidden></div><div class="sugs" id="sugs"></div>
+      <form id="askF"><label for="q" class="small muted" style="position:absolute;left:-9999px">Ask BrightEdge</label><input id="q" autocomplete="off" placeholder="Ask BrightEdge anything, e.g. How are we doing in AI search?"><button class="btn" type="submit">Ask</button></form>
+    </div>
+  </div>
+</div>
+<button class="fab" id="fab" aria-expanded="false" aria-controls="demoP" title="Prototype controls"><span class="ms">tune</span><span id="fabL">Demo</span></button>
+<div class="demoP" id="demoP" role="dialog" aria-label="Prototype controls" hidden>
+  <div class="dph"><b>Prototype controls</b><button class="dx2" id="demoX" aria-label="Close">×</button></div>
+  <div class="drow"><span>User</span><span class="seg" id="segP"><button data-p="dani">Digital Dani</button><button data-p="sam">SEO Sam</button></span></div>
+  <div class="drow"><span>Visit</span><span class="seg" id="segV"><button data-v="first">First visit</button><button data-v="returning">Returning</button></span></div>
+  <div class="drow"><span>Typed questions</span><button class="lnk" id="liveT" aria-pressed="true">Live AI</button></div>
+  <div class="drow"><span></span><span class="small" id="aiNote" style="opacity:.85"></span></div>
+  <div class="drow"><span></span><button class="lnk" id="reset"><span class="ms">restart_alt</span> Restart scenario</button></div>
+  <details class="dabout"><summary><span class="ms">info</span> What's real and what's mocked</summary>
+  <p class="small">Data: a fixed BrightEdge test-account snapshot (oracle.com), week of 13 Dec 2026 vs 6 Dec. Data refresh is simulated; in the product the label shows the last successful refresh, not when the page was opened. Each scenario is seeded on its own, and switching user or visit resets it.</p>
+  <ul>
+          <li><b>Real:</b> engine mentions, citations, sentiment, competitors, prompt groups, gains and losses, and the page-level recommendations. The empty keyword tracking, missing Search Console link and blocked crawl are real too.</li>
+          <li><b>Illustrative:</b> anything marked "Illustrative prototype result" or "Illustrative estimate" on the page: results of actions (drafts, agent runs, keyword suggestions), Dani's returning-visit progress, and impact estimates.</li>
+          <li><b>Answers:</b> each answer is labelled. "Live AI" means Claude wrote it from this account's data, the user's confirmed memory and their guidance level. "Scripted demo answer" means a fixed reply. "Command" means a slash command. The status above says whether live AI is connected.</li>
+          <li><b>Memory</b> lives in this page only and resets with the scenario. Conversations live in this page too; in the product, investigations would be stored separately from personal memory, with their own retention and deletion rules. When Live AI is on, your current question, the recent conversation in this investigation, your confirmed personal memory, your active work (tasks, drafts, agent runs) and the BrightEdge account data used to answer are sent to Claude.</li>
+          <li><b>Try:</b> edit or delete a memory item and watch Home change. As Dani, type an expert question ("citation share vs IBM on Gemini"), then press Undo. As Dani on a first visit, choose "Fix something specific". As Sam, type <code>/</code>.</li>
+        </ul>
+  </details>
+</div>
+<div class="toast" id="toast" role="status" hidden></div>
+<div class="helpP" id="helpP" role="dialog" aria-labelledby="helpT" hidden><div class="bh"><b id="helpT">How this Home works</b><button class="dx3" id="helpX" aria-label="Close help">×</button></div>
+<ul><li><b>The brief</b> at the top shows what changed, why it matters and what to do. Every number names its source.</li><li><b>Ask</b> in the box at the bottom. Answers open on the right as an <b>investigation</b>, which keeps its conversation so you can resume it later. The box stays where it is.</li><li><b>Live view</b>: pin a command result (for example <code>/compare ibm</code>). It stores the query and re-runs it on each data refresh.</li><li><b>Saved insight</b>: save any answer. It keeps the original answer, its date and its data snapshot, and tells you when newer data exists. Re-run it to get today's answer.</li><li><b>Guidance</b> sets how much I explain: Guided, Balanced or Expert. It never limits what you can see.</li><li><b>What I remember</b> shows everything I use about you, and lets you edit, pause or delete it.</li><li>Type <code>/</code> in the ask box for commands.</li></ul>
+<div class="small muted">Prototype: the BrightEdge help centre and support chat would open from here.</div></div>
+<aside class="asst" id="asst" aria-label="Ask BrightEdge" hidden>
+  <div class="ah"><span class="spark sm">AI</span><b id="pTitle">Ask BrightEdge</b><span class="aipill" id="aiPill"></span><span class="sp"></span><button class="ab" id="pRecent" aria-pressed="false"><span class="ms">history</span>Investigations</button><button class="ab" id="pNew"><span class="ms">add</span>New investigation</button><button class="dx3" id="pClose" aria-label="Close assistant">×</button></div>
+  <div class="abody" id="pBody"><div id="pIntro"></div><div class="thread" id="thread" aria-live="polite"></div><div id="recent" hidden></div></div>
+  
+</aside>
+<div class="scrim" id="scrim"></div>
+<aside class="drawer" id="drawer" role="dialog" aria-modal="true" aria-labelledby="drawerT" aria-hidden="true"></aside>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const LV={guided:0,balanced:1,direct:2},LN=['guided','balanced','direct'],LT={guided:'Guided',balanced:'Balanced',direct:'Expert'};
+
+/* ---------- real data (test account, week of 13 Dec 2026 vs 6 Dec) ---------- */
+const ENG=[['All engines',42.6,-0.5,36.2,7.4],['ChatGPT',51.0,-3.6,45.1,9.5],['Google AI Mode',45.1,4.6,33.3,-15.1],['Perplexity',37.3,5.7,39.2,11.0],['Google AIO',37.3,5.7,29.4,6.9],['Gemini',33.3,-15.1,27.5,27.3]];
+const SOM=[['IBM',54],['Google',47],['Oracle',43,1],['Microsoft',36],['Amazon',33],['SAP',21]];
+const LOSS=[['How can I integrate different cloud platforms','IBM'],['How can I integrate my SCM system with suppliers and vendors','Microsoft'],['How can I use database partitioning to improve performance','IBM'],['What are the latest trends in human resources technology','IBM']];
+const GAIN=['What are the different types of virtualization technology','How do I implement machine learning in my supply chain management','What are the different ways to integrate data from multiple sources'];
+const PAAS=['How PaaS compares with IaaS and SaaS on control and responsibilities','What makes up a PaaS environment and who manages each part','Benefits, limits and risks of PaaS, including lock-in and portability','How to evaluate and choose a PaaS platform'];
+const dl=v=>`<span class="d ${v<0?'dn':'up'}">${v<0?'↓':'↑'} ${Math.abs(v).toFixed(1)}</span>`;
+
+/* ---------- scenarios ---------- */
+const TEAM=[['Domain','oracle.com'],['Competitors','IBM, Google, Microsoft, Amazon, SAP'],['AI prompts tracked','51 prompts in 11 groups, 5 engines'],['Google keyword tracking','Off (no keywords tracked)']];
+function mem(id,type,v,src,sug,o){return{id,type,v,src,sug:!!sug,scope:(o&&o.scope)||'me',exp:o&&o.exp}}
+const SC={
+ 'dani-first':{name:'Dani',level:'guided',mem:[mem('role','Profile','Digital marketer','Inferred from your sign-up role',1),mem('lvA','Guidance','AI search: Guided','Starting point for a first visit: plain words until you tell me otherwise'),mem('lvS','Guidance','Google search: Guided','Starting point for a first visit')]},
+ 'dani-returning':{name:'Dani',level:'guided',mem:[mem('goal','Goals and focus','Show AI search visibility to leadership','You told me on 4 Dec',0,{exp:'31 Mar 2027'}),mem('role','Profile','Digital marketer, reports to VP Marketing monthly','You told me on 4 Dec'),mem('lvA','Guidance','AI search: Guided','Set on your first visit, 4 Dec'),mem('lvS','Guidance','Google search: Guided','Set on your first visit, 4 Dec'),mem('pref','Preferences','Plain-language summaries, short','Inferred from your feedback on 11 Dec',1)]},
+ 'sam-returning':{name:'Sam',level:'direct',mem:[mem('goal','Goals and focus','Win back Cloud Solutions prompts from IBM','You told me on 4 Dec',0,{scope:'team',exp:'31 Mar 2027'}),mem('lvA','Guidance','AI search: Expert','You chose this on 2 Dec'),mem('lvS','Guidance','Google search: Expert','You chose this on 2 Dec'),mem('pref1','Preferences','Tables over charts','You told me on 4 Dec'),mem('pref2','Preferences','Flag any engine dropping more than 5 points','You set this on 4 Dec')]},
+ 'sam-first':{name:'Sam',level:'balanced',mem:[mem('lvA','Guidance','AI search: Balanced','Neutral starting point until you choose. Nothing is assumed from your role'),mem('lvS','Guidance','Google search: Balanced','Neutral starting point until you choose')]}
+};
+const ILL='<span class="illus">Illustrative prototype result</span>',ILE='<span class="illus">Illustrative estimate</span>';
+const ACTS={
+ 'dani-returning':[{id:'paas',what:'Update the PaaS page with 4 missing topics',who:'Content team',st:'Sent 11 Dec, published 14 Dec',res:'AI links 1 → 3 (IBM: 9)',ok:1,mock:1}],
+ 'sam-returning':[{id:'paas',what:'Content Advisor draft: /cloud/what-is-paas',who:'You',st:'2 of 4 topics added',res:'Baseline: 1 citation vs IBM 9',btn:['resume','Resume draft']},{id:'faq',what:'Weak Prompt FAQ Generator, Cloud Solutions',who:'You',st:'Set up 11 Dec, not run',res:'Hypothesis: wins back some of 5 weak prompts. Not yet measured',btn:['agent','Run now']}]
+};
+let S;
+function fresh(sc){const c=SC[sc];return{sc,level:c.level,mem:c.mem.map(m=>({...m})),paused:false,thread:[],step:{},open:false,hl:null,clicksWhy:0,
+ levelS:c.level,acts:(ACTS[sc]||[]).map(a=>({...a})),setup:{kw:0,gsc:0,ip:0},undo:null,noAuto:false,panel:false,pview:'chat',
+ invs:JSON.parse(JSON.stringify(INVS[sc]||[])),cur:null,esc:0,pins:(PINS[sc]||[]).map(r=>({...r}))}}
+const LATEST='week of 13 Dec';const SNAP='week of 13 Dec vs 6 Dec 2026';
+const OLD=(snap)=>`<span class="tag">Saved answer · data ${snap}</span>`;
+/* investigations: a conversation plus what it produced. Seeded ones carry their original answers and the snapshot they used. */
+const INVS={
+ 'dani-returning':[
+  {id:'i1',title:'Who are we losing to?',status:'Answered',started:'11 Dec',updated:'11 Dec',snap:'week of 6 Dec',sum:'Found that IBM is named most often in AI answers; you chose to fix the PaaS page.',links:'1 action: PaaS page fix',
+   qs:['Who are we losing to?'],msgs:[{k:'u',h:'Who are we losing to?'},{k:'a',old:'week of 6 Dec',h:'IBM is the brand AI tools name most often for the questions we track. Oracle was named in about 43% of tracked answers that week. Your PaaS page is where IBM\'s lead is clearest: AI tools linked to IBM\'s page 9 times and yours once.',s:'Competitor Matrix'},{k:'u',h:'What should I do about it?'},{k:'a',old:'week of 6 Dec',h:'Add the 4 topics IBM\'s PaaS page covers and yours doesn\'t. I sent the draft to your content team as a Task.',s:'AI Recommendations'}]},
+  {id:'i2',title:'What\'s a citation?',status:'Answered',started:'4 Dec',updated:'4 Dec',snap:'week of 29 Nov',sum:'Explained mentions and citations.',links:'',
+   qs:['What\'s a citation?'],msgs:[{k:'u',h:'What\'s a citation?'},{k:'a',old:'week of 29 Nov',h:'A <b>citation</b> is a link or source reference to your page inside an AI answer. It gives readers a path to your content, but it isn\'t the same as ranking on Google.',s:'AI Brand Presence'}]}],
+ 'sam-returning':[
+  {id:'i1',title:'Why is IBM ahead on ChatGPT?',status:'In progress',started:'11 Dec',updated:'Fri 11 Dec',snap:'week of 6 Dec',sum:'Narrowed IBM\'s lead to Cloud Solutions prompts; set up the Weak Prompt FAQ Generator, not run yet.',links:'1 agent set up · 1 pinned view',
+   qs:['Losses to IBM on ChatGPT','Which prompt groups?'],msgs:[{k:'u',h:'Losses to IBM on ChatGPT'},{k:'a',old:'week of 6 Dec',h:'<b>ChatGPT, week of 6 Dec:</b> Oracle mentioned in 54.6% of the 51 tracked prompts, cited in 35.6%. IBM leads in Cloud Solutions.',s:'Gains & Losses, ChatGPT'},{k:'u',h:'Which prompt groups?'},{k:'a',old:'week of 6 Dec',h:'Cloud Solutions is the weakest group where IBM leads: Google, Amazon and IBM rank 1 to 3. Weak Prompt FAQ Generator targets prompts like these; set up on Cloud Solutions, not run.',s:'AI Brand Presence, Prompts'}],
+   refresh:'ChatGPT mentions 54.6% → 51.0% (−3.6 pts). This week ChatGPT lost 4 prompts: 3 to IBM, 1 to Microsoft.'},
+  {id:'i2',title:'PaaS page gap vs IBM',status:'Action pending',started:'4 Dec',updated:'4 Dec',snap:'week of 29 Nov',sum:'Found 4 missing topics; Content Advisor draft started (2 of 4 topics).',links:'1 draft in Content Advisor',
+   qs:['/recos cloud'],msgs:[{k:'u',h:'<code>/recos cloud</code>'},{k:'a',old:'week of 29 Nov',cmd:1,h:'Top gap: /cloud/what-is-paas, 1 citation vs ibm.com/think/topics/paas 9. 4 missing topics.',s:'AI Recommendations'}],
+   refresh:'Still 1 citation vs IBM 9 in the latest snapshot. Your draft is 2 of 4 topics.'}]};
+/* pins: a "view" stores the query and re-runs it; an "insight" keeps the answer as it was given */
+const PINS={'dani-returning':[{kind:'insight',q:'How are we doing?',at:'11 Dec',snap:'week of 6 Dec',s:'AI Brand Presence',h:'Steady. Across the 51 questions we track in 5 AI engines, answers named Oracle 43.1% of the time and linked to oracle.com 28.8% of the time.'}],
+ 'sam-returning':[{kind:'view',q:'/gains chatgpt',at:'11 Dec'},{kind:'view',q:'/compare ibm',at:'4 Dec'},{kind:'view',q:'/engines',at:'4 Dec'}]};
+const VIEWP={gains:a=>`Engine: ChatGPT · Metric: prompts gained and lost`,compare:a=>`Competitor: ${(SOM.find(x=>x[0].toLowerCase()===(a||'ibm'))||['IBM'])[0]} · Engines: all, ChatGPT, Perplexity, Gemini · Metric: % of prompts mentioned`,engines:a=>'Engines: all 5 · Metrics: mentions, citations',recos:a=>`Filter: ${a||'none'} · Ranked by citation gap`,overview:a=>'Metrics: mentions, citations, sentiment · all engines'};
+/* ---------- helpers ---------- */
+const DESC={direct:'numbers first, no definitions',guided:'plain words, one step at a time',balanced:'short explanations'};
+function setLevel(l,why,reason){if(S.level===l)return;const prev=S.level;S.level=l;S.levelS=l;const n=LT[l];
+ updMem('lvA','AI search: '+n,why||'You changed this');updMem('lvS','Google search: '+n,why||'You changed this');
+ if(why&&why.startsWith('From')){S.undo={from:prev};toast(`Switched to <b>${n}</b> (${DESC[l]}) because ${esc(reason||'of '+why.slice(5).toLowerCase())}. <button class="rcpt" data-undo="1">Undo</button>`)}
+ else if(S.paused||S.noUse)toast(`Guidance set to <b>${n}</b> for this session only. Not saved to memory because ${S.noUse?'memory is being ignored':'saving is paused'}.`);
+ render()}
+const memV=id=>{if(S.noUse)return null;const m=S.mem.find(x=>x.id===id&&!x.sug);return m?m.v:null};
+const asked=q=>!S.noUse&&S.invs.find(i=>i.updated!=='Today'&&i.qs.some(x=>x.toLowerCase()===q.toLowerCase()));
+const lvlS=()=>LV[S.levelS];
+const alertPts=()=>{const v=memV('pref2');const m=v&&v.match(/(\d+)/);return m?+m[1]:null};
+function updMem(id,v,src){const m=S.mem.find(x=>x.id===id);if(S.paused||S.noUse)return;if(m){m.v=v;m.src=src;m.sug=false}else S.mem.push(mem(id,'Guidance',v,src))}
+function addMem(m){if(S.paused||S.noUse)return;if(!S.mem.find(x=>x.id===m.id))S.mem.push(m)}
+function addAct(a){const o=S.acts.find(x=>x.id===a.id);if(o)Object.assign(o,a);else S.acts.push(a)}
+const has=id=>!S.noUse&&S.mem.some(m=>m.id===id&&!m.sug);
+const lvl=()=>LV[S.level];
+function rc(ids){const names={goal:'your goal',role:'your role',lvA:LT[S.level]+' guidance',team:'your competitor set',work:'your open work',pref1:'your table preference',pref2:'your alert rule',pref:'your preference',comp:'your competitor focus'};
+ const list=[...new Set(ids)].filter(i=>i==='team'||(i==='work'&&S.acts.length)||has(i)||i==='lvA');if(!list.length)return'';
+ return 'Using: '+list.map(i=>`<button class="rcpt" data-hl="${i}">${names[i]||esc((S.mem.find(m=>m.id===i)||{}).v||i)}</button>`).join(', ')}
+function why(key,text){return lvl()===0?`<button class="why" data-why="${key}">What does this mean?</button><div class="explain" id="w-${key}" hidden>${text}</div>`:lvl()===1?`<div class="small muted">${text}</div>`:''}
+/* where each number comes from */
+const SRC={abp:['AI Brand Presence','51 prompts · 5 engines · week of 13 Dec vs 6 Dec'],cm:['Competitor Matrix','share of mind, all engines'],gl:['Gains & Losses','ChatGPT, 13 Dec vs 6 Dec'],reco:['AI Recommendations','1,088 on-page recommendations, ranked by citation gap'],set:['Account settings','keyword groups, integrations, crawl status'],ab:['Agent Builder','agents set up on this account'],tasks:['Tasks','results re-measured weekly in AI Brand Presence']};
+function srcH(k){const s=SRC[k];return `<div class="srcl"><span class="ms">database</span>Source: <b>${s[0]}</b> · ${s[1]} · <button class="rcpt" data-open="${s[0]}">Open</button></div>`}
+function conf(c,impact,note){const L=lvl();
+ return `<div class="conf"><span class="tag">${L===0?'What we know: the gap is measured':'Observed: gap measured'}</span><span class="tag warn">Hypothesis to validate</span></div><div class="small muted" style="margin-top:4px">${L===0?'What we don\'t know yet: how much fixing it will help. ':'Impact not yet established. '}${note||'Add the missing topics, then I\'ll re-measure citations weekly for 4 weeks. That tests the hypothesis.'}</div>`}
+const csvBtn=()=>`<button class="fb" data-csv="1">Copy as CSV</button>`;
+
+/* ---------- the brief: what changed, why it matters, what to do ---------- */
+function brief(){const p=S.sc,L=lvl();let t,rows,lead='';const G=memV('goal'),A=alertPts();
+ if(p==='dani-first'){if(S.step.intent==='fix')return'';t='The one thing that matters most right now';lead=L===0?'I looked through oracle.com before you arrived.':'';
+  rows=[daniFirstRows(L)[1]]}
+ if(p==='dani-returning'){t='Since your last visit on 11 Dec';const nx=daniFocus();
+  rows=[asked('Who are we losing to?')?['Following up',L===0?'On 11 Dec you asked who you\'re losing to. It\'s still IBM: named in 54% of AI answers, Oracle in 43%. Your PaaS fix is starting to close that gap.':'IBM 54% vs Oracle 43% (you asked 11 Dec).','cm']:null,
+   ['What changed',(L===0?'Your PaaS page update is working. AI tools now link to it 3 times, up from 1.':'PaaS page citations 1 → 3 (IBM 9).')+' '+ILL,'tasks'],
+   ['Why it matters',L===0?'Buyers asking AI tools about cloud platforms now see Oracle as a source more often. IBM still leads with 9 links, so there\'s more to win.':'Gap to IBM narrowed from 8 to 6.','reco'],
+   ['Do this',nx.brief,nx.src]].filter(Boolean)}
+ if(p==='sam-returning'){t='Since Fri 11 Dec';
+  const CW=memV('comp'),cw=CW&&SOM.find(x=>CW.includes(x[0]));
+  rows=[cw?['Watching',`${cw[0]} ${cw[1]}% vs Oracle 43% share of mind (gap ${cw[1]-43} pts).${PER.ChatGPT[cw[0]]!=null?` ChatGPT: ${cw[0]} ${PER.ChatGPT[cw[0]]} vs Oracle 51.`:''} <button class="rcpt" data-hl="comp">Using your competitor focus</button>`,'cm']:null,['Alert',`Gemini mentions 33.3% (−15.1)${A!=null?(15.1>A?`, past your ${A}-pt alert`:''):', the biggest drop this week'}. Gemini citations +27.3 in the same week: likely cited without being named.`,'abp'],
+   asked('Losses to IBM on ChatGPT')?['Following up','On Fri 11 Dec you asked about losses to IBM. This week ChatGPT lost 3 prompts to IBM (cloud integration, database partitioning, HR tech) and 1 to Microsoft; +3 gained.','gl']:['Losses','ChatGPT −4 / +3 prompts: 3 lost to IBM, 1 to Microsoft.','gl'],
+   S.step.agent?['Next','FAQ Generator ran today. Next: resume the PaaS draft, 2 of 4 topics.','reco']:['Next',`Run Weak Prompt FAQ Generator on Cloud Solutions (set up 11 Dec, not run).${G?` Fits your goal: ${esc(G)}.`:''}`,'ab']].filter(Boolean)}
+ if(p==='sam-first'){t='Account scan';
+  rows=[['Live data','AI Catalyst: 51 prompts, 5 engines, 12 weeks. Mentions 42.6%, citations 36.2%, IBM leads at 54%.','abp'],
+   ['Gaps','Classic SEO is empty: no keywords tracked, Search Console not connected, crawl blocked (403).','set'],
+   ['Start',L===2?'Competitor gaps first: /compare ibm, /recos cloud.':'Start with where competitors beat you, below. Setup can run in parallel.','reco']]}
+ return `<div class="card brief"><div class="bh"><h2>${t}</h2><span class="small muted">Latest available snapshot: week of 13 Dec, vs 6 Dec</span></div>${lead?`<div class="muted" style="margin-bottom:6px">${lead}</div>`:''}
+ ${rows.map(rowH).join('')}${p.startsWith('sam')||L===2?'':'<div class="small muted" style="margin-top:6px">Percentages are shares of the answers we track: 51 questions, asked each week in 5 AI engines.</div>'}</div>`}
+function daniFirstRows(L){return[['Good news',L===0?'Across the 5 AI engines we track, answers link to oracle.com more than last week: in 36% of tracked answers, up 7 percentage points.':'Citations 36.2% (+7.4 pts), across 5 engines.','abp',why('c','A <b>citation</b> is a link or source reference to your page inside an AI answer. It gives readers a path to your content, but it isn\'t the same as ranking on Google.')],
+   ['Watch',L===0?'IBM is named more often than Oracle in the AI answers we track: 54% vs 43% (51 questions across 5 AI engines). AI tools know you well for databases, much less for supply chain and AI topics.':'Mentions 42.6% vs IBM 54%, across 5 engines. Databases 87%; supply chain and AI under 25%.','cm',why('m','A <b>mention</b> is when an AI answer names your brand. Buyers increasingly ask AI tools before they search, so being named is like being on the shortlist.')],
+   ['Missing',L===0?'Google search data isn\'t set up yet, which is why some pages show "N/A". It takes 3 steps.':'Keyword tracking, Search Console, crawl: 0 of 3 set up.','set']]}
+const rowH=r=>`<div class="bl"><div class="k">${r[0]}</div><div>${r[1]}${r[3]||''}<div class="srcl"><span class="ms">database</span>${SRC[r[2]][0]} · <button class="rcpt" data-open="${SRC[r[2]][0]}">Open</button></div></div></div>`;
+function moreDani(){const L=lvl(),r=daniFirstRows(L),n=3-SETUP.filter(x=>S.setup[x.id]==='done').length;
+ return `<details class="more"${S.step.more?' open':''}><summary data-more="1">More from your account: 1 good-news update${n?` and ${n} setup step${n>1?'s':''}`:''}</summary><div class="card brief">${rowH(r[0])}</div>${setupCard()}</details>`}
+/* Dani's returning next step follows her goal: a Google-focused goal points at setup, otherwise the next AI-citation gap */
+function daniFocus(){const G=memV('goal')||'';
+ if(/google|traffic|seo|rank|keyword/i.test(G))return{key:'setup',brief:`Your goal is about Google (“${esc(G)}”), so the next step is turning on keyword tracking. Until then, Google numbers show N/A.`,src:'set'};
+ if(S.step.d2)return{key:'vp',brief:'Data integration update sent today. Next: your VP update, below.',src:'tasks'};
+ return{key:'d2',brief:'Fix your data integration page next. It has the same problem (IBM 6 links, you 0) and the same fix.',src:'reco'}}
+
+/* ---------- home cards ---------- */
+const MODS=[['AI Brand Presence','hub','/overview','Mentions, citations, sentiment'],['Competitor Matrix','groups','/compare ibm','Share of mind vs 5 competitors'],['Gains and Losses','swap_vert','/gains chatgpt','Prompts won and lost this week'],['AI Recommendations','tips_and_updates','/recos','1,088, ranked by citation gap'],['Engine-level data','table_chart','/engines','5 engines, 51 prompts each']];
+function hello(){const p=S.sc;let h,sub,ch='';const chips=`<div class="chips"><button class="chip" data-int="orient">Understand how we show up in search and AI</button><button class="chip" data-int="fix">Fix something specific</button><button class="chip" data-int="expert">I know my way around, just get me to my data</button></div>`;const G=memV('goal');
+ if(p==='dani-first'){h='Hi Dani, welcome to BrightEdge.';sub=S.step.intent?'Here\'s what matters most right now. Ask me anything along the way.':'I help you see how people find your brand on Google and in AI tools like ChatGPT. I\'ve already looked at your account. Tell me what brings you here, so I can pitch things at the right level:';
+  if(!S.step.intent)ch=chips}
+ if(p==='dani-returning'){h='Welcome back, Dani.';sub=G?`Here's what happened since your last visit, and the next step toward your goal: <b>${esc(G)}</b>. <button class="rcpt" data-hl="goal">Using your goal</button>`:`Here's what happened since your last visit, and what to do next.`}
+ if(p==='sam-returning'){h='Welcome back, Sam.';sub='Your brief and pinned views are below. Type <code>/</code> in the ask box for commands.'}
+ if(p==='sam-first'){h='Welcome to BrightEdge, Sam.';
+  sub=S.step.lvlc?`${LT[S.level]} mode, as you chose. Change it anytime with Guidance above. Type <code>/</code> in the ask box for commands.`:'Your AI search data is live. Go straight to it below. I\'m starting at Balanced (short notes) until you choose; switch anytime, and ask for a definition whenever you like.';
+  ch=`<div class="mods">${MODS.map(m=>`<button class="mod" data-q="${m[2]}"><span class="ms">${m[1]}</span><b>${m[0]}</b><span class="small muted">${m[3]}</span></button>`).join('')}</div>`
+   +(S.step.lvlc?'':`<div class="chips"><span class="small muted" style="align-self:center">Context:</span><button class="chip" data-lvl="direct">Expert: data only</button><button class="chip" data-lvl="balanced">Balanced: short notes</button><button class="chip" data-lvl="guided">Guided: walk me through</button></div>`)}
+ return `<div class="card hello"><div class="spark">AI</div><div style="flex:1"><h2>${h}</h2><div class="muted">${sub}</div>${ch}</div></div>`+brief()}
+
+function engTable(t){return `<div class="card"><div class="bh"><h2>${t}</h2>${lvl()===2?csvBtn():''}</div><div class="scroll"><table><tr><th>Engine</th><th>Mentions</th><th>Citations</th></tr>${ENG.map(e=>`<tr><td>${e[0]}</td><td>${e[1].toFixed(1)}%${dl(e[2])}</td><td>${e[3].toFixed(1)}%${dl(e[4])}</td></tr>`).join('')}</table></div><div class="small muted" style="margin-top:8px">Each engine row covers the same 51 tracked prompts; changes are in percentage points vs 6 Dec. Sentiment 74.6% positive ${dl(-5.1)}, 0% negative. Share of mind: ${SOM.map(s=>s[0]+' '+s[1]).join(' · ')}.</div>${srcH('abp')}</div>`}
+
+function nextDani(){const done=S.step.paas;if(S.step.snz&&!done)return'';
+ if(done==='sent')return `<div class="card done"><h3>PaaS page update sent to your content team ${ILL}</h3><div>I created a Task for the content team with the 4 missing topics and a draft from Content Advisor. I'll measure AI links to the page every week and show you the result here.</div><div class="row"><button class="btn ghost" data-go="next2">What should I do next?</button></div></div>`;
+ if(done==='draft')return `<div class="card next"><span class="tag">Content Advisor · draft</span>${ILL}<h3>Draft update for oracle.com/cloud/what-is-paas</h3><div class="muted small">${lvl()===0?'I added a section for each question IBM\'s page answers and yours doesn\'t. Your content team can polish the wording.':'4 sections added from missing topics.'}</div><ol>${PAAS.map(p=>`<li>${p}</li>`).join('')}</ol><div class="row"><button class="btn" data-go="send">Send to content team as a Task</button><button class="btn ghost" data-go="cancel">Not now</button></div></div>`;
+ return `<div class="card next"><span class="tag">${S.step.prob==='comp'?'Next step':'Your best first step'}</span><h2>Fix the page where IBM is beating you</h2><div>${lvl()===0?'When AI tools answer questions about PaaS (cloud platforms for building apps), they link to IBM\'s page 9 times and to yours once. IBM\'s page answers 4 questions yours doesn\'t. Adding them is the quickest way to win links.':'oracle.com/cloud/what-is-paas: 1 citation vs ibm.com/think/topics/paas: 9. 4 missing topics.'}</div>
+ ${conf()}
+ <div class="row"><button class="btn" data-go="draft">Fix this page with Content Advisor</button><button class="btn ghost" data-go="snooze">Not now</button><button class="why" data-go="whythis">Why this one?</button></div>${lvl()<2?`<div class="small" style="margin-top:6px"><b>How this follows from the finding above:</b> IBM's lead shows up page by page. This is the page where the gap is widest (9 links vs 1), so it's the most direct place to start closing it.</div>`:''}${S.step.whythis?`<div class="explain">It has the biggest gap of the 1,088 recommendations on a page you own, it's a high-intent topic (buyers comparing platforms), and the fix is content only, so no developer is needed.</div>`:''}${srcH('reco')}</div>`}
+const PROBS={traffic:'My website traffic has declined',comp:'My competitors are appearing more often',ai:'My pages aren\'t appearing in AI answers'};
+function probPick(){return `<div class="card next"><span class="tag">Fix something specific</span><h2>What's the problem?</h2><div class="muted">Pick the closest one and I'll show what the data says and what to do.</div><div class="chips">${Object.entries(PROBS).map(([k,v])=>`<button class="chip" data-prob="${k}">${v}</button>`).join('')}</div></div>`}
+function probCards(){const p=S.step.prob,L=lvl(),chg=`<button class="why" data-prob="">Pick a different problem</button>`;
+ if(p==='comp')return `<div class="card"><span class="tag">${esc(PROBS.comp)}</span><h2>Yes: IBM is the one pulling ahead</h2><div>${L===0?'IBM is named in 54% of AI answers to the questions we track; Oracle in 43%. The gap is widest on ChatGPT (IBM 75%, Oracle 51%). This week ChatGPT dropped Oracle from 3 answers where it now names IBM.':'Share of mind: IBM 54, Oracle 43. ChatGPT: IBM 75 vs Oracle 51. 3 of 4 ChatGPT losses this week went to IBM.'}</div>${srcH('cm')}${chg}</div>`+nextDani();
+ if(p==='ai'){const done=S.step.pai;return `<div class="card"><span class="tag">${esc(PROBS.ai)}</span><h2>Some of your pages get no AI links at all</h2><div>${L===0?'AI tools name Oracle in 43% of answers, but rarely for supply chain, AI or IT infrastructure questions (a quarter of answers or fewer). Two pages get no AI links: your data integration page (IBM\'s gets 6) and your multicloud page (Microsoft\'s gets 4).':'Weak groups: Supply Chain 20–40%, AI and ML ~25%, Infrastructure 0–6%. 0-citation pages: /integration/what-is-data-integration (IBM 6), /cloud/multicloud/what-is-multicloud (Microsoft 4).'}</div>${srcH('reco')}${chg}</div>`
+  +(done?`<div class="card done"><h3>Data integration page update sent to your content team ${ILL}</h3><div>Content Advisor drafted the 2 missing topics and I created a Task. I'll measure AI links to the page weekly.</div></div>`
+  :`<div class="card next"><span class="tag">Next step</span><h2>Fix your data integration page</h2><div>${L===0?'IBM\'s version answers 2 questions yours doesn\'t. Adding them gives AI tools a reason to link to you.':'2 missing topics vs IBM.'}</div>${conf()}<div class="row"><button class="btn" data-go="pai">Fix it with Content Advisor</button><button class="btn ghost" data-go="snooze">Not now</button></div>${srcH('reco')}</div>`)}
+ if(p==='traffic'){const st=S.setup.gsc;return `<div class="card"><span class="tag">${esc(PROBS.traffic)}</span><h2>I can't see your Google traffic yet</h2><div>${L===0?'Visits from Google come from Search Console, and it isn\'t connected to BrightEdge yet. So I can\'t tell you what dropped or why, and I won\'t guess. Connecting it is the first fix. AI citation visibility is improving (36% of tracked answers link to oracle.com, up 7 percentage points), but that tells us nothing about organic Google visits. Let\'s connect Search Console before diagnosing the cause.':'No Search Console connection: clicks and impressions unavailable. AI citations 36.2% (+7.4 pts), which doesn\'t speak to organic Google traffic. Connect Search Console before diagnosing.'}</div>${srcH('set')}${chg}</div>`
+  +`<div class="card next"><span class="tag">Next step</span><h2>Connect Google Search Console</h2><div>Unlocks clicks and impressions by page, so we can find what dropped. Needs a Google admin, about 2 minutes.</div><div class="row">${st?'<span class="st wait">Requested: it\'s in your actions list</span>':'<button class="btn" data-go="gsc">Connect</button><button class="btn ghost" data-go="gscR">Ask an admin</button>'}</div></div>`}
+ return probPick()}
+
+/* ---------- guided setup: turn N/A into steps ---------- */
+const SETUP=[
+ {id:'kw',t:'Track Google keywords',un:'Share of Voice, rank tracking and SearchIQ',who:'You · about 5 min',pv:'I\'ll suggest 25 to start, picked from topics AI tools already link you for (for example "what is PaaS" and "data integration").',btn:[['kw','Suggest 25 keywords']],req:'',done:'25 keywords added to Keyword Groups. Rankings fill in within a week. '+ILL},
+ {id:'gsc',t:'Connect Google Search Console',un:'clicks and impressions: which pages actually bring visitors from Google',who:'Needs a Google admin · about 2 min',pv:'',btn:[['gsc','Connect'],['gscR','Ask an admin']],req:'Request sent to your Google admin as a Task.'},
+ {id:'ip',t:'Let BrightEdge crawl your site',un:'the site audit (ContentIQ): broken pages, speed and technical issues',who:'IT team · allowlist 2 IPs',pv:'Your site currently blocks our crawler (HTTP 403).',btn:[['ipR','Send request to IT']],req:'Request sent to IT with the IPs and user agent.'}];
+function setupCard(){const L=lvlS(),st=S.setup,n=SETUP.filter(s=>st[s.id]==='done').length,r=SETUP.filter(s=>st[s.id]==='req').length;
+ const stH=s=>st[s.id]==='done'?`<span class="st ok">✓ Done</span>`:st[s.id]==='req'?`<span class="st wait">Requested</span>`:s.btn.map((b,i)=>`<button class="btn ${i?'ghost':''}" data-go="${b[0]}">${b[1]}</button>`).join(' ');
+ const prog=`<div class="prog" aria-label="${n} of 3 done"><i style="width:${(n+r*0.5)/3*100}%"></i></div><div class="small muted" style="margin:4px 0 6px">${n} of 3 done${r?`, ${r} requested`:''}</div>`;
+ if(L===2)return `<div class="card gap"><div class="bh"><h2>Finish setup</h2></div>${prog}<div class="scroll"><table><tr><th>Step</th><th>Unlocks</th><th>Owner</th><th></th></tr>${SETUP.map(s=>`<tr><td>${s.t}</td><td>${s.un}</td><td class="small">${s.who}</td><td>${stH(s)}</td></tr>`).join('')}</table></div>${srcH('set')}</div>`;
+ return `<div class="card gap"><span class="tag warn">Fill in the blanks</span><h2>${L===0?'3 steps to see your full picture':'Finish setup'}</h2>${L===0?'<div class="muted">Your AI search data is live, but Google search data isn\'t. That\'s why some BrightEdge pages show "N/A". Each step below unlocks part of it.</div>':''}${prog}
+ ${SETUP.map((s,i)=>`<div class="stp"><span class="num ${st[s.id]==='done'?'ok':''}">${st[s.id]==='done'?'✓':i+1}</span><div><b>${s.t}</b><div class="small">Unlocks ${s.un}.</div><div class="small muted">${s.who}${s.pv&&L===0?' · '+s.pv:''}</div>${st[s.id]==='done'&&s.done?`<div class="small up">${s.done}</div>`:st[s.id]==='req'?`<div class="small">${s.req} It's in your actions list below.</div>`:''}</div><div>${stH(s)}</div></div>`).join('')}${srcH('set')}</div>`}
+
+/* ---------- actions and their results (the loop) ---------- */
+function tracker(){if(!S.acts.length)return'';const L=lvl(),sam=S.sc.startsWith('sam');
+ const won=S.acts.filter(a=>a.ok).length;
+ return `<div class="card"><div class="bh"><h2>${L===0?'What you\'ve done and what it achieved':sam?'Work in progress and results':'Actions and results'}</h2>${L===2?csvBtn():''}</div>
+ ${L===0?'<div class="small muted" style="margin-bottom:8px">Everything you act on here is tracked until it shows a result.</div>':''}
+ <div class="scroll"><table><tr><th>Action</th><th>Owner</th><th>Status</th><th>Result</th>${sam?'<th></th>':''}</tr>${S.acts.map(a=>`<tr><td>${a.what}</td><td>${a.who}</td><td>${a.st}</td><td class="${a.ok?'up':''}">${a.res}${a.mock?' '+ILL:''}${a.est?' '+ILE:''}</td>${sam?`<td>${a.btn?`<button class="btn ${a.id==='faq'?'':'ghost'}" data-go="${a.btn[0]}">${a.btn[1]}</button>`:''}</td>`:''}</tr>`).join('')}</table></div>
+ 
+ ${won&&!sam?`<div class="small" style="margin-top:8px"><b>So far:</b> ${won} action with a measured result.${/VP/i.test(memV('role')||'')?' That\'s the line for your VP update.':''}</div>`:''}${srcH('tasks')}</div>`}
+
+function samFirstNext(){if(S.step.sfix||S.step.snz)return'';const L=lvl();
+ return `<div class="card next"><span class="tag">${L===2?'Top gap':'Your best first step'}</span><h2>${L===2?'Biggest citation gaps vs competitors':'Where competitors are beating you'}</h2><div class="scroll"><table><tr><th>Your page</th><th>Cites</th><th>Competitor page</th><th>Cites</th></tr>${RECOS.slice(0,3).map(r=>`<tr><td>${r[0]}</td><td>${r[1]}</td><td>${r[2]}</td><td>${r[3]}</td></tr>`).join('')}</table></div>${conf()}<div class="row"><button class="btn" data-go="sfix">Fix /cloud/what-is-paas in Content Advisor</button><button class="btn ghost" data-go="snooze">Not now</button></div>${srcH('reco')}</div>`}
+function lossCard(){return `<div class="card"><div class="bh"><h2>Gains and losses, ChatGPT</h2>${csvBtn()}</div><div class="small muted">3 gained, 4 lost vs 6 Dec. Losses:</div><div class="scroll"><table><tr><th>Prompt</th><th>Now mentioned instead</th></tr>${LOSS.map(l=>`<tr><td>${l[0]}</td><td>${l[1]}</td></tr>`).join('')}</table></div>${srcH('gl')}</div>`}
+
+function agentDone(){return S.step.agent?`<div class="card done"><h3>FAQ Generator ran on Cloud Solutions</h3><div>8 prompts checked · 5 answered without Oracle · 5 grounded FAQ answers drafted (Word doc). Task created for the content team; the 5 prompts are on your watch list and the result shows in your tracker.</div><div class="foot">${rc(['goal','wip2'])}<span>Mocked result.</span></div></div>`:''}
+
+function daniNext(){const L=lvl(),f=daniFocus(),vp=/VP/i.test(memV('role')||'');
+ let n='';
+ if(f.key==='setup')n='';
+ else if(S.step.d2)n=`<div class="card done"><h3>Data integration page update sent to your content team ${ILL}</h3><div>Same as the PaaS page: Content Advisor drafted the 2 missing topics and I created a Task for the content team. It's in your actions list, and I'll measure it the same way.</div></div>`;
+ else if(!S.step.snz)n=`<div class="card next"><span class="tag">Next step</span><h2>Next: your data integration page</h2><div>${L===0?'AI tools link to IBM\'s page on data integration 6 times and to yours 0 times. Same fix as the PaaS page.':'oracle.com/integration/what-is-data-integration: 0 vs IBM 6. 2 missing topics.'}</div>${conf(0,0,'One data point so far: your PaaS page went from 1 to 3 links after the same kind of fix. I\'ll re-measure this page weekly for 4 weeks.')}<div class="row"><button class="btn" data-go="d2">Fix it with Content Advisor</button><button class="btn ghost" data-go="snooze">Not now</button></div>${srcH('reco')}</div>`;
+ const v=!vp?'':S.step.vp?`<div class="card done"><h3>Summary for your VP ${ILL}</h3><div>"${VPTXT(1)}"</div><div class="row"><button class="btn ghost" data-go="copy">Copy</button><span class="small muted" id="cpy"></span></div><div class="foot">${rc(['role'])}</div></div>`:`<div class="card"><h3>Your monthly update to your VP is due</h3><div>I can draft a 3-line summary in plain language, using the results above.</div><div class="row"><button class="btn ghost" data-go="vp">Draft it</button></div><div class="foot">${rc(['role'])}</div></div>`;
+ return n+v}
+
+const VPTXT=()=>`AI tools name Oracle in 43% of the buyer questions we track (IBM 54%). Links to our site rose 7 percentage points this week, across the 5 AI engines we track. Our PaaS page fix tripled its AI links; ${S.step.d2?'the data integration page update is now with the content team':'data integration is next'}.`;
+function nudge(){if(S.sc!=='dani-returning'||S.step.nudge||S.level!=='guided')return'';
+ return `<div class="card" style="border-color:var(--cyan)"><h3>Want fewer explanations?</h3><div>On your last 3 visits you didn't open any of the "What does this mean?" notes. I can switch to Balanced: shorter, with the numbers up front.</div><div style="margin-top:4px"><span class="illus">Prototype example signal</span> <span class="small muted">In the product this would come from your usage history.</span></div><div class="row"><button class="btn" data-go="nudgeY">Yes, fewer</button><button class="btn ghost" data-go="nudgeN">Keep them</button></div></div>`}
+
+function memAsk(){if(S.sc!=='dani-first'||S.step.memq||S.noUse||S.paused||!(S.step.paas==='sent'||S.step.pai))return'';
+ return `<div class="card" style="border-color:var(--cyan)"><h3>Should I remember what you're working on?</h3><div>Would it be useful for me to remember that you're working on improving Oracle's AI search visibility? Then I'll show progress on it each time you come back. Only you will see it unless you share it with your team, and I'll check with you again at the end of the quarter.</div><div class="row"><button class="btn" data-go="memY">Yes, remember it</button><button class="btn ghost" data-go="memN">No thanks</button></div></div>`}
+
+const PINT={'/compare ibm':'Oracle vs IBM, by engine','/engines':'AI visibility by engine','/gains chatgpt':'Gains and losses, ChatGPT','/recos cloud':'Top recommendations by citation gap'};
+const pinTitle=q=>{const m=q.toLowerCase().match(/^\/(\w+)\s*(.*)$/);if(!m)return q;const a=m[2];
+ return m[1]==='compare'?`Oracle vs ${(SOM.find(x=>x[0].toLowerCase()===(a||'ibm'))||['IBM'])[0]}, by engine`:m[1]==='gains'?'Gains and losses, ChatGPT':m[1]==='recos'?(a?`Recommendations: ${a}`:'Top recommendations by citation gap'):m[1]==='overview'?'AI Brand Presence overview':m[1]==='engines'?'AI visibility by engine':q};
+function pinsCard(){if(!S.pins.length)return S.sc==='sam-first'?`<div class="card pinempty"><span class="ms">push_pin</span><div><b>Keep what matters here</b><div class="small muted">Pin a command result as a live view (it re-runs on each data refresh), or save an answer as an insight (kept as it was).</div></div></div>`:'';
+ return `<h3 class="secth"><span class="ms">push_pin</span>Pinned by you</h3>`+S.pins.map((p,i)=>{
+  if(p.kind==='view'){const a=cmd(p.q),m=p.q.toLowerCase().match(/^\/(\w+)\s*(.*)$/);
+   return `<div class="card pin"><div class="bh"><h2>${esc(pinTitle(p.q))}</h2><span class="tag">Live view</span></div><div class="small muted">${VIEWP[m[1]]?VIEWP[m[1]](m[2]):''} · Pinned ${esc(p.at)} · Last evaluated on the latest snapshot (${SNAP}). <span class="illus">Refresh simulated</span></div><div class="ans">${a.h}</div>
+   <div class="foot">${a.s?`<span><span class="ms" style="font-size:14px">database</span> Source: ${esc(a.s)}</span>`:''}<span style="margin-left:auto"></span>${/<table/.test(a.h)?'<button class="fb" data-csv="1">Copy as CSV</button>':''}<button class="fb" data-ctx="${i}">Investigate further</button><button class="fb" data-unpin="${i}">Unpin</button></div></div>`}
+  const old=p.snap!=='week of 13 Dec';
+  return `<div class="card pin"><div class="bh"><h2>${esc(p.q)}</h2><span class="tag">Saved insight</span></div><div class="small muted">Answered ${esc(p.at)} · data ${esc(p.snap)}${p.live?' · Live AI answer':''}. Kept exactly as it was answered.</div><div class="ans">${p.h}</div>
+  ${old?`<div class="small" style="margin-top:6px"><span class="ms" style="font-size:14px;vertical-align:-2px">update</span> Newer data is available (${SNAP}).</div>`:''}
+  <div class="foot">${p.s?`<span><span class="ms" style="font-size:14px">database</span> Source: ${esc(p.s)}</span>`:''}<span style="margin-left:auto"></span><button class="fb" data-ctx="${i}">Investigate further</button><button class="fb" data-follow="${esc(p.q)}">${old?'Re-run on latest data':'Re-run this question'}</button><button class="fb" data-unpin="${i}">Unpin</button></div></div>`}).join('')}
+/* continue your work: investigations from earlier visits */
+function contCard(){const v=S.invs.filter(i=>i.status==='In progress'||i.status==='Action pending').slice(0,3);if(!v.length)return'';const L=lvl();
+ return `<div class="card"><div class="bh"><h2>${S.sc.startsWith('dani')?'Pick up where you left off':'Continue your work'}</h2><button class="btn ghost" data-newinv="1">New investigation</button></div>
+ ${v.map(i=>`<div class="inv"><div><b>${esc(i.title)}</b> <span class="tag ${i.status==='In progress'?'':i.status==='Action pending'?'warn':''}">${esc(i.status)}</span><div class="small muted">${i.updated==='Today'?'Updated today':'Last updated '+esc(i.updated)} · ${i.msgs.filter(m=>m.k!=='sys').length} messages · data ${esc(i.snap)}${i.links?' · '+esc(i.links):''}</div>${i.sum&&L<2||i.sum&&S.sc.startsWith('sam')?`<div class="small">${esc(i.sum)}</div>`:''}</div><span style="display:flex;flex-direction:column;gap:4px;align-items:flex-end;flex:none"><button class="btn" data-resume="${i.id}">Resume</button><button class="rcpt" data-done="${i.id}">${i.status==='Action pending'?'Close investigation':'Mark complete'}</button></span></div>`).join('')}</div>`}
+/* Home = brief (in hello) + one next step + work tracker + setup. The brief already covers the headline numbers, so no separate snapshot card. */
+function cards(){const p=S.sc;
+ if(p==='dani-first'){const fix=S.step.intent==='fix';return(fix?probCards():nextDani())+memAsk()+tracker()+(S.level==='direct'&&!fix?engTable('AI visibility by engine, week of 13 Dec vs 6 Dec'):'')+moreDani()}
+ if(p==='dani-returning')return daniFocus().key==='setup'?setupCard()+daniNext()+contCard()+pinsCard()+tracker()+nudge():daniNext()+contCard()+pinsCard()+tracker()+nudge()+setupCard();
+ if(p==='sam-returning')return contCard()+tracker()+pinsCard()+setupCard();
+ if(p==='sam-first'){return(S.level==='direct'||has('pref1')?engTable('AI visibility by engine, week of 13 Dec vs 6 Dec'):`<div class="card"><h2>Share of mind, all engines</h2><div class="bars">${SOM.map(s=>`<div class="${s[2]?'me':''}"><span>${s[0]}</span><i style="width:${s[1]/0.6}%"></i><span>${s[1]}%</span></div>`).join('')}</div>${srcH('cm')}</div>`)+samFirstNext()+pinsCard()+tracker()+setupCard()}
+ return''}
+
+/* ---------- slash commands (fast paths for experts) ---------- */
+const CMDS=[['/overview','Mentions, citations, sentiment'],['/gains chatgpt','Gains and losses by engine'],['/compare ibm','Head to head with a competitor, by engine'],['/recos cloud','Top recommendations by citation gap'],['/engines','Mentions and citations by engine'],['/run faq','Run the Weak Prompt FAQ agent'],['/setup','Setup status']];
+const PER={ChatGPT:{IBM:75,Google:63,Microsoft:63,Oracle:51,Amazon:45,SAP:29},Perplexity:{IBM:57,Google:39,Oracle:37},Gemini:{IBM:45,Google:35,Amazon:35,Oracle:33}};
+const RECOS=[['/cloud/what-is-paas',1,'ibm.com/think/topics/paas',9,'4 missing topics',['cloud','paas']],['/integration/what-is-data-integration',0,'ibm.com data integration',6,'2 missing topics',['data','integration']],['docs.oracle.com cross-cloud page',0,'learn.microsoft.com',6,'—',['cloud','multicloud','docs']],['/cloud/multicloud/what-is-multicloud',0,'microsoft.com',4,'—',['cloud','multicloud']]];
+function cmd(q){const [c,...a]=q.trim().toLowerCase().split(/\s+/),arg=a.join(' ');
+ if(c==='/gains'){if(arg&&!/chatgpt/.test(arg))return{h:`Gains and losses in this account snapshot cover ChatGPT only. Try <code>/gains chatgpt</code>.`,s:SRC.gl[0]};
+  return{h:`<b>ChatGPT, 13 Dec vs 6 Dec:</b> +3 / −4<table><tr><th>Lost prompt</th><th>Mentioned instead</th></tr>${LOSS.map(l=>`<tr><td>${l[0]}</td><td>${l[1]}</td></tr>`).join('')}</table><div class="small muted">Gained: ${GAIN.join('; ')}.</div>`,s:SRC.gl[0],r:['team']}}
+ if(c==='/compare'){const b=SOM.map(s=>s[0]).find(n=>n.toLowerCase()===(arg||'ibm'));
+  if(!b||b==='Oracle')return{h:`<b>${esc(arg)}</b> isn't in this account's tracked competitor set, so I have no data for it and won't substitute another brand. Tracked: ${SOM.filter(x=>!x[2]).map(x=>`<code>/compare ${x[0].toLowerCase()}</code>`).join(' · ')}. An admin can add competitors in AI Brand Presence › Settings.`,s:SRC.cm[0],nopin:1};
+  return{h:`<b>Oracle vs ${b}, % of prompts mentioned</b><table><tr><th>Engine</th><th>Oracle</th><th>${b}</th><th>Gap (pts)</th></tr><tr><td>All engines</td><td>43</td><td>${SOM.find(s=>s[0]===b)[1]}</td><td>${43-SOM.find(s=>s[0]===b)[1]}</td></tr>${Object.entries(PER).map(([e,v])=>`<tr><td>${e}</td><td>${v.Oracle}</td><td>${v[b]??'—'}</td><td>${v[b]!=null?v.Oracle-v[b]:'—'}</td></tr>`).join('')}</table><div class="small muted">— = not in this account snapshot for that engine. Base: 51 tracked prompts per engine.</div>`,s:SRC.cm[0],r:['team','goal']}}
+ if(c==='/recos'){const f=arg.trim(),rs=f?RECOS.filter(r=>r[5].some(k=>k.startsWith(f)||f.split(' ').every(w=>r[5].includes(w)))):RECOS;
+  if(!rs.length)return{h:`No recommendation matching <b>${esc(f)}</b> in the top 4 by citation gap in this snapshot. Topics there: cloud, multicloud, data integration. Open AI Recommendations to search all 1,088.`,s:SRC.reco[0],nopin:1};
+  return{h:`<b>${f?`Matching “${esc(f)}”: ${rs.length} of the top 4`:'Top 4 of 1,088'} by citation gap</b><table><tr><th>Your page</th><th>Cites</th><th>Competitor page</th><th>Cites</th><th>Fix</th></tr>${rs.map(r=>`<tr><td>${r[0]}</td><td>${r[1]}</td><td>${r[2]}</td><td>${r[3]}</td><td>${r[4]}</td></tr>`).join('')}</table>${f?`<div class="small muted">Filtered from the top 4 in this prototype's snapshot; the product would filter all 1,088.</div>`:''}`,s:SRC.reco[0],r:['goal']}}
+ if(c==='/overview')return{h:`<b>AI Brand Presence, all 5 engines, 13 Dec vs 6 Dec</b><table><tr><th>Metric</th><th>Value</th><th>Change (pts)</th></tr><tr><td>Mentions</td><td>42.6%</td><td>${dl(-0.5)}</td></tr><tr><td>Citations</td><td>36.2%</td><td>${dl(7.4)}</td></tr><tr><td>Sentiment, positive</td><td>74.6%</td><td>${dl(-5.1)}</td></tr></table><div class="small muted">Sample: 51 tracked prompts in 11 groups. Share of mind: ${SOM.map(s=>s[0]+' '+s[1]).join(' · ')}.</div>`,s:SRC.abp[0]};
+ if(c==='/engines')return{h:`<table><tr><th>Engine</th><th>Mentions</th><th>Citations</th></tr>${ENG.map(e=>`<tr><td>${e[0]}</td><td>${e[1].toFixed(1)}%${dl(e[2])}</td><td>${e[3].toFixed(1)}%${dl(e[4])}</td></tr>`).join('')}</table>`,s:SRC.abp[0]};
+ if(c==='/run'){runAgent();return{h:'Weak Prompt FAQ Generator ran on Cloud Solutions: 8 prompts checked, 5 answered without Oracle, 5 FAQ answers drafted. Added to your tracker. '+ILL,s:SRC.ab[0],r:['goal','work']}}
+ if(c==='/setup')return{h:`<table><tr><th>Step</th><th>Status</th></tr>${SETUP.map(s=>`<tr><td>${s.t}</td><td>${S.setup[s.id]==='done'?'Done':S.setup[s.id]==='req'?'Requested':'Not started'}</td></tr>`).join('')}</table>`,s:SRC.set[0]};
+ return{h:`Commands: ${CMDS.map(x=>`<code>${x[0]}</code>`).join(' · ')}`,s:''}}
+function runAgent(){S.step.agent=1;
+ addAct({id:'faq',what:'Weak Prompt FAQ Generator, Cloud Solutions',who:'You → content team',st:'Ran today: 8 prompts checked, 5 FAQs drafted and sent as a Task',res:'Watching the 5 prompts; first re-check 21 Dec',mock:1,est:0,btn:null});toast('FAQ Generator ran on Cloud Solutions. 5 FAQ answers drafted and sent to the content team. This is an illustrative prototype result.')}
+
+/* ---------- chat ---------- */
+const EXPERT=/\b(sov|share of voice|citation share|aio|serp|ctr|prompt group|fan-?out|schema|entity|crawl|canonical|rank(ing)? factor|by domain|vs ibm)\b/i;
+const GROUPS=[['Corporate Information','100%'],['Database Solutions','87%'],['Emerging Technologies','about 68%'],['Development and Programming','55%'],['Data Management and Analytics','54%'],['Cloud Solutions','52% (leaders: Google, Amazon, IBM)'],['Customer Experience and Support','33%'],['AI and Machine Learning','about 25%'],['Supply Chain Management','20 to 40%'],['Infrastructure and IT Management','0 to 6%']];
+function nextStep(){const p=S.sc;
+ if(p==='sam-returning'||p==='sam-first'){if(p==='sam-returning'&&!S.step.agent)return['Run Weak Prompt FAQ Generator on Cloud Solutions: set up 11 Dec, not run, and it targets your goal.','Run the FAQ agent on Cloud Solutions; it\'s set up but not run yet.'];
+  if(p==='sam-returning')return['Resume the /cloud/what-is-paas draft (2 of 4 topics). Then /integration/what-is-data-integration: 0 vs IBM 6.','Finish your PaaS page draft (2 of 4 topics done), then the data integration page.'];
+  return S.step.sfix?['Next by gap: /integration/what-is-data-integration, 0 vs IBM 6. Then docs.oracle.com cross-cloud page, 0 vs learn.microsoft.com 6.','Next: the data integration page, where IBM has 6 AI links and you have 0.']:['Top recommendation by gap: /cloud/what-is-paas, 1 citation vs ibm.com PaaS 9. 4 missing topics.','Start with your PaaS page: IBM\'s version gets 9 AI links, yours gets 1.']}
+ if(p==='dani-first'&&S.step.prob==='traffic')return['Connect Search Console first: no Google traffic data until then.','Connect Google Search Console first. Until it\'s connected I can\'t see your Google traffic, so I can\'t tell what dropped.'];
+ if(p==='dani-first'&&S.step.prob==='ai'&&!S.step.pai)return['/integration/what-is-data-integration: 0 vs IBM 6. 2 missing topics.','Fix your data integration page: AI tools link to IBM\'s version 6 times and yours 0 times.'];
+ if(p==='dani-first'&&S.step.paas!=='sent')return['/cloud/what-is-paas: 1 citation vs IBM 9. 4 missing topics.','Start with your PaaS page. AI tools link to IBM\'s version 9 times and yours once, because IBM\'s answers 4 questions yours doesn\'t. Adding those is the fastest win.'];
+ if(p==='dani-returning'&&S.step.d2)return['VP update, then setup: keyword tracking is off.','Your data integration update is with the content team. Next, send your VP update, and then turn on keyword tracking so your Google numbers stop showing N/A.'];
+ return['/integration/what-is-data-integration: 0 vs IBM 6. Same fix as PaaS.','Your data integration page. AI tools link to IBM\'s version 6 times and yours 0 times. It\'s the same problem as the PaaS page, so it\'s the same fix.']}
+function answer(q){const t=q.toLowerCase(),L=lvl();
+ const eng=/chatgpt/.test(t)?'ChatGPT':/perplexity/.test(t)?'Perplexity':/gemini/.test(t)?'Gemini':null;
+ const rival=SOM.map(s=>s[0]).find(n=>n!=='Oracle'&&new RegExp('\\b'+n.toLowerCase()+'\\b').test(t));
+ if(/lost|loss|losing|gain/.test(t)){const ls=rival?LOSS.filter(l=>l[1]===rival):LOSS;
+  return{h:L===2?`<b>ChatGPT, 13 Dec vs 6 Dec:</b> +3 / −4${rival?`, ${ls.length} lost to ${rival}`:''}.<table><tr><th>Lost prompt</th><th>Mentioned instead</th></tr>${ls.map(l=>`<tr><td>${l[0]}</td><td>${l[1]}</td></tr>`).join('')}</table><div class="small muted">Gains: ${GAIN.join('; ')}. Gains and losses are tracked for ChatGPT only in this account.</div>`
+  :`This week ChatGPT stopped naming Oracle in 4 answers and started in 3. ${rival?`${ls.length} of the 4 went to ${rival}`:'3 of the 4 went to IBM and 1 to Microsoft'}, on questions like "${ls[0]?ls[0][0]:LOSS[0][0]}". ${L===0?'Losing a mention means a buyer asking that question no longer sees Oracle on the shortlist.':''}`,s:'Gains & Losses, ChatGPT',p:1,r:['team','goal']}}
+ if(/prompt group|by group|by topic|topics?\b/.test(t))return{h:L===2?`<b>Oracle mention rate by prompt group</b> (all engines)<table><tr><th>Prompt group</th><th>Oracle</th></tr>${GROUPS.map(g=>`<tr><td>${g[0]}</td><td>${g[1]}</td></tr>`).join('')}</table><div class="small muted">${rival||eng?`Not in this snapshot: ${[rival&&rival+'\'s rate',eng&&'a '+eng+' cut'].filter(Boolean).join(' or ')} by prompt group. Open Competitor Matrix › Prompt groups for that.`:''}</div>`
+  :`AI tools know Oracle best for databases (named in 87% of those answers) and company information. You're weakest on supply chain, AI and machine learning, and IT infrastructure, where you're named in a quarter of answers or fewer.${rival?` I don't have ${rival}'s rate per topic in this view; Competitor Matrix has it.`:''}`,s:'AI Brand Presence, Prompts',c:'High',p:1,r:['team']};
+ if(rival||/compet|versus|\bvs\b|share of mind|citation share/.test(t)){const b=rival||'IBM';
+  if(L===2&&has('pref1')&&!eng)return{h:`<b>Share of mind, all engines</b> (table, as you prefer)<table><tr><th>Brand</th><th>% of prompts mentioned</th></tr>${SOM.map(s=>`<tr><td>${s[0]}</td><td>${s[1]}</td></tr>`).join('')}</table><div class="small muted">Widest gap: ChatGPT, IBM 75 vs Oracle 51.${/citation/.test(t)?' Brand-level citation share is not in this snapshot; oracle.com is cited in 36.2% of answers.':''}</div>`,s:'Competitor Matrix',p:1,r:['team','pref1']};
+  if(eng){const v=PER[eng];const cit=/citation/.test(t)?(L===2?` Citation share by brand isn't in this snapshot; oracle.com's own citation rate on ${eng}: ${ENG.find(e=>e[0]===eng)[3]}% ${dl(ENG.find(e=>e[0]===eng)[4])}.`:` I don't have ${b}'s citation rate in this view, but AI tools on ${eng} link to oracle.com in ${Math.round(ENG.find(e=>e[0]===eng)[3])}% of answers.`):'';
+   return{h:L===2?`<b>${eng}, % of prompts mentioned:</b> Oracle ${v.Oracle}, ${b} ${v[b]??'not tracked'}${v[b]!=null?` (gap ${v.Oracle-v[b]})`:''}.${cit}`:`On ${eng}, Oracle is named in ${v.Oracle}% of answers and ${b} in ${v[b]??'an untracked share'}${v[b]!=null?'%':''}.${cit}`,s:'Competitor Matrix, '+eng,p:1,r:['team']}}
+  return{h:L===2?`<b>Share of mind, all engines:</b><div class="bars">${SOM.map(s=>`<div class="${s[2]?'me':''}"><span>${s[0]}</span><i style="width:${s[1]/0.6}%"></i><span>${s[1]}%</span></div>`).join('')}</div><div class="small muted">Widest gap: ChatGPT, IBM 75 vs Oracle 51. Cloud Solutions group: Google, Amazon, IBM rank 1 to 3.${/citation/.test(t)?' Brand-level citation share is not in this snapshot; oracle.com is cited in 36.2% of answers.':''}</div>`:`IBM is named most often in AI answers (54%), then Google (47%) and Oracle (43%). The biggest gap is on ChatGPT, where IBM is named in 75% of answers and Oracle in 51%.${L===0?' Think of it as how often each brand makes the shortlist when someone asks an AI tool for help.':''}${/citation/.test(t)?' I don\'t have each brand\'s citation rate in this view, but AI tools link to oracle.com in 36% of answers.':''}`,s:'Competitor Matrix',p:1,r:['team']}}
+ if(/gemini/.test(t))return{h:L===2?`<b>Gemini:</b> mentions 33.3% ${dl(-15.1)}, citations 27.5% ${dl(27.3)}. Mentions fell while citations rose: likely more answers link oracle.com docs without naming the brand. Check Prompts filtered to Gemini for which prompts flipped.`:`Gemini named Oracle less often this week (33%, down 15 points), but linked to oracle.com more often. My best guess is it's using your pages as a source without saying "Oracle". ${L===0?'That\'s still useful traffic, but buyers may not connect it to your brand.':''}`,s:'AI Brand Presence, Gemini',c:'Medium (the cause is my best guess)',p:1,r:['pref2']};
+ if(/why.*(ai|matter)|what is (aeo|ai search)|aeo/.test(t))return{h:`More buyers ask AI tools like ChatGPT before they search Google. For the 51 questions we track, those tools name Oracle in 43% of answers and IBM in 54%. If you're not named, you're not on the shortlist, even if you rank well on Google.`,s:'AI Brand Presence',r:['role']};
+ if(/citation|mention|what does|mean/.test(t))return{h:`A <b>mention</b> is when an AI answer names your brand. A <b>citation</b> is when it links to your page as a source. Oracle: 43% mentions, 36% citations this week.`,s:'AI Brand Presence',r:[]};
+ if(/next|what should|do first|recommend|fix|improve/.test(t)){const n=nextStep();return{h:(L===2?n[0]:n[1])+' <span class="small muted">The gap is measured; whether the fix closes it is a hypothesis I\'ll re-measure.</span>',s:'AI Recommendations',r:['goal','work']}}
+ if(/how.*(doing|we|perform)|overview|visib|summary|status/.test(t))return{h:L===2?`Mentions 42.6% ${dl(-0.5)} · citations 36.2% ${dl(7.4)} · sentiment 74.6% pos ${dl(-5.1)} · 51 prompts, 5 engines.`:`Steady overall. Across the 51 questions we track in 5 AI engines, answers name Oracle 43% of the time (about the same as last week) and link to oracle.com 36% of the time, up 7 percentage points. Sentiment is mostly positive, with nothing negative.`,s:'AI Brand Presence',p:1,r:['team']};
+ return{h:`I can't answer that one in this prototype. Try asking how you're doing, what changed, who you're losing to, or what to do next.${L===2?' Or type <code>/</code> for commands.':''}`,r:[]}}
+
+function observe(q){if(S.paused||S.noUse||S.step.compNo||S.mem.some(m=>m.id==='comp'))return;
+ const r=SOM.map(x=>x[0]).find(n=>n!=='Oracle'&&new RegExp('\\b'+n+'\\b','i').test(q));if(!r)return;
+ const n=S.invs.flatMap(i=>i.qs).filter(x=>new RegExp('\\b'+r+'\\b','i').test(x)).length;if(n<2)return;
+ toast(`You've asked about ${r} ${n} times recently. Should I remember ${r} as a competitor you're monitoring? <button class="rcpt" data-mcomp="y" data-who="${r}">Yes</button> · <button class="rcpt" data-mcomp="n" data-who="${r}">No</button>`)}
+const DEFQ=/\b(what (is|are|'s|does|do)|what's|meaning|mean\b|define|explain|how do i|i don'?t understand)/i;
+const GRAN=q=>/(chatgpt|gemini|perplexity|ai mode|aio|overview)/i.test(q)&&(/\b(ibm|google|microsoft|amazon|sap)\b/i.test(q)||/(by |per )(prompt group|engine|domain|topic|week)|prompt group/i.test(q));
+/* one signal never switches the level: several consistent signals lead to an offer, which the user accepts or declines */
+function sigScore(q,live){if(lvl()>=2&&!DEFQ.test(q))return;const def=DEFQ.test(q),voc=!def&&EXPERT.test(q),gr=!def&&GRAN(q);
+ let d=live==='expert'?1:live==='novice'?-1:(voc?1:0)+(gr?1:0)-(def?1:0);S.esc=(S.esc||0)+d;S.sigQ=voc||gr?q:S.sigQ;offerLevel()}
+function offerLevel(){if(S.noAuto||S.step.offerNo)return;
+ if(S.esc>=2&&lvl()<2){addMem(mem('sig','Guidance','Your questions use precise terms (e.g. "'+String(S.sigQ||'').slice(0,40)+'")','Inferred from several questions',1));
+  toast(`Your questions use precise terms and specific cuts, like “${esc(String(S.sigQ||'').slice(0,50))}”. Want answers with less explanation? <button class="rcpt" data-offer="direct">Switch to Expert</button> · <button class="rcpt" data-offer="no">Keep ${LT[S.level]}</button>`)}
+ else if(S.esc<=-2&&lvl()>0)toast(`You've asked what a few terms mean. Want more explanation? <button class="rcpt" data-offer="guided">Switch to Guided</button> · <button class="rcpt" data-offer="no">Keep ${LT[S.level]}</button>`)}
+function autoExpert(q){sigScore(q)}
+const PINOK=q=>/^\/(gains|compare|recos|engines|overview)\b/i.test(q);
+function newInv(){S.cur=null;S.thread=[]}
+function addRecent(q){let v=S.invs.find(i=>i.id===S.cur);
+ if(!v){v={id:'n'+Date.now()+Math.floor(Math.random()*1e3),title:q.replace(/^\//,'/'),status:'Answered',started:'Today',updated:'Today',snap:LATEST,sum:'',links:'',qs:[],msgs:S.thread};S.invs.unshift(v);S.cur=v.id}
+ v.msgs=S.thread;v.qs.push(q);v.updated='Today';if(['Completed','Closed'].includes(v.status)||(v.qs.length>1&&v.status==='Answered')){if(['Completed','Closed'].includes(v.status))toast('Reopened “'+esc(v.title)+'”. It is back in Continue your work.');v.status='In progress'}
+ /* v.snap = snapshot of the newest answer; older answers keep their own snapshot on m.old, and v.firstSnap records where the investigation started */
+ v.firstSnap=v.firstSnap||v.snap;v.snap=LATEST;v.notifiedSnap=LATEST}
+function openPanel(){S.panel=true;S.pview='chat'}
+const scrollP=()=>{const b=$('pBody');if(b)b.scrollTop=b.scrollHeight};
+function ask(q,note){q=q.trim();if(!q)return;if(!S.panel)newInv();openPanel();addRecent(q);observe(q);
+ if(q[0]==='/'){S.thread.push({k:'u',h:'<code>'+esc(q)+'</code>'});S.step.intent=S.step.intent||'expert';const a=cmd(q);const ok=PINOK(q)&&!a.nopin&&!/^Commands:|cover ChatGPT only/.test(a.h);S.thread.push({k:'a',h:a.h,r:a.r,s:a.s,c:a.c,note,cmd:1,q:q.toLowerCase(),pin:ok});render();scrollP();return}
+ S.thread.push({k:'u',h:esc(q)});autoExpert(q);
+ const a=answer(q);S.thread.push({k:'a',h:a.h,r:a.r,s:a.s,c:a.c,note,q,pin:!!a.p});render();scrollP()}
+function resumeInv(id){const v=S.invs.find(i=>i.id===id);if(!v)return;S.cur=id;S.thread=v.msgs;S.panel=true;S.pview='chat';
+ if(v.snap!==LATEST&&v.notifiedSnap!==LATEST){v.notifiedSnap=LATEST;S.thread.push({k:'sys',h:`<b>Resumed.</b> ${v.updated!=='Today'?`Last activity on ${esc(v.updated)}. `:''}The answers here use data from the ${esc(v.snap)}. The latest snapshot is the ${SNAP}.${v.refresh?` What changed since: ${esc(v.refresh)}`:' Your earlier answers above are kept as they were.'} <button class="rcpt" data-rerun="${esc(id)}">Re-run “${esc(v.qs[0])}” on the latest data</button>`})}
+ render();scrollP()}
+function pinIt(i){const m=S.thread[+i];if(!m)return;const q=String(m.q);if(S.pins.some(p=>p.q.toLowerCase()===q.toLowerCase()))return toast('Already pinned to your Home.');
+ if(m.cmd&&PINOK(q)){S.pins.unshift({kind:'view',q,at:'today'});return toast('Pinned as a live view. It stores the query and re-runs it on each data refresh.')}
+ S.pins.unshift({kind:'insight',q,at:'today',snap:'week of 13 Dec',h:m.h,s:m.s,live:!!m.live});return toast('Saved as an insight. It keeps this answer and its data date, so it won\'t change. Re-ask anytime for the latest.');}
+
+function sugs(){const d=S.level==='direct';
+ const m={'dani-first':d?['Losses this week on ChatGPT','Citation share vs IBM on Gemini','Top recommendation by gap']:['Why does AI search matter for us?','What\'s a citation?','What should I do first?'],
+ 'dani-returning':['How are we doing?','Who are we losing to?','What should I do next?'],
+ 'sam-returning':['Losses to IBM on ChatGPT','Why did Gemini drop?','Citation share vs IBM by prompt group','Top recommendation by gap'],
+ 'sam-first':['Citation share vs IBM on Gemini by prompt group','How are we doing?','Who are we losing to?']};
+ return m[S.sc].map(s=>`<button class="chip" data-q="${esc(s)}">${esc(s)}</button>`).join('')}
+
+function sugsFor(v){$('sugs').innerHTML=v[0]==='/'?CMDS.filter(c=>c[0].startsWith(v.split(' ')[0])).map(c=>`<button class="chip cmd" data-q="${c[0]}" title="${c[1]}">${c[0]} <span class="muted">${c[1]}</span></button>`).join('')||'<span class="small muted">No matching command</span>':sugs()}
+function threadH(){return S.thread.map((m,i)=>m.k==='u'?`<div class="msg u">${m.h}</div>`:m.k==='sys'?`<div class="msg sys">${m.h}</div>`:m.pending?`<div class="msg a"><span class="tag live">Live AI</span><span class="think">Thinking…</span></div>`:`<div class="msg a">${m.old?OLD(m.old)+'<span class="illus">Illustrative transcript</span>':m.live?'<span class="tag live">Live AI</span>':m.cmd?'<span class="tag">Command</span>':'<span class="tag scr">Scripted demo answer</span>'}${m.h}${m.note?`<div class="small muted" style="margin-top:6px">${m.note}</div>`:''}<div class="foot">${m.s?`<span><span class="ms" style="font-size:14px">database</span> Source: ${esc(m.s)}</span>`:''}${m.c?`<span class="tag ${/^High/.test(m.c)?'':'warn'}">Confidence: ${esc(m.c)}</span>`:''}${m.old?'':rc((m.r||[]).concat('lvA'))}<span style="margin-left:auto"></span>${/<table/.test(m.h)?'<button class="fb" data-csv="1">Copy as CSV</button>':''}${m.pin?(S.pins.some(p=>p.q.toLowerCase()===String(m.q).toLowerCase())?'<span class="small">📌 Pinned</span>':`<button class="fb" data-pin="${i}">📌 ${m.cmd?'Pin as live view':'Save insight to Home'}</button>`):''}${m.q?`<button class="fb" data-task="${esc(m.q)}">Send as Task</button>`:''}${m.cmd||m.old?'':'<button class="fb" data-fb="up">Too basic</button><button class="fb" data-fb="down">Too technical</button>'}</div></div>`).join('')}
+
+/* ---------- memory drawer ---------- */
+function drawer(){const types=['Goals and focus','Profile','Guidance','Preferences'];
+ const item=m=>`<div class="mi ${m.sug?'sugg':''} ${S.hl===m.id?'hl':''}" id="m-${m.id}">${S.edit===m.id?(m.type==='Guidance'?`<select id="ev">${LN.map(l=>`<option ${m.v.includes(LT[l])?'selected':''}>${m.v.split(':')[0]}: ${LT[l]}</option>`).join('')}</select>`:`<input id="ev" value="${esc(m.v)}">`)+`<div class="acts"><button data-ms="${m.id}">Save</button><button data-mc="1">Cancel</button></div>`:`<div class="v">${esc(m.v)}</div><div class="src">${m.sug?'Suggested, not used until you confirm · ':''}Why: ${esc(m.src)}</div>${m.id==='lvS'?'<div class="src">Used for Google search content, such as the setup steps.</div>':m.id==='lvA'?'<div class="src">Used for AI search answers and cards.</div>':''}<div class="src"><span class="ms" style="font-size:14px">${m.scope==='team'?'group':'lock'}</span> ${m.scope==='team'?'My team can see this':'Only me'}${m.exp?` · Check again on ${esc(m.exp)}`:''}</div><div class="acts">${m.sug?`<button data-ma="${m.id}">Keep it</button>`:''}<button data-me="${m.id}">Edit</button>${['Goals and focus','Preferences'].includes(m.type)?`<button data-scope="${m.id}">${m.scope==='team'?'Make private':'Share with team'}</button>`:''}${m.exp?`<button data-renew="${m.id}">Renew</button>`:''}<button data-md="${m.id}">Delete</button></div>`}</div>`;
+ const personal=types.map(t=>{const it=S.mem.filter(m=>m.type===t);return it.length?`<h4>${t}</h4>`+it.map(item).join(''):''}).join('');
+ return `<div class="dh"><h2 id="drawerT">What I remember</h2><button class="x" id="dx" aria-label="Close">×</button></div><div class="db">
+ <div class="small muted">Three kinds of context shape your Home. Only the first is personal memory, and you control all of it.</div>
+ <h3 class="dsec">1. About you <span class="small muted">· personal memory</span></h3>
+ <div class="lc" aria-label="How memory works"><span><b>1</b><br>Observe</span><span><b>2</b><br>Suggest</span><span><b>3</b><br>You confirm</span><span><b>4</b><br>Apply</span><span><b>5</b><br>Review</span></div>
+ <div class="small muted" style="margin-bottom:8px">I notice a pattern, suggest it as a dashed item, and use it only after you confirm. Every confirmed item shows where it's used, and you can edit, renew, share or delete it here.</div>
+ <div class="sw"><span><b>Pause saving</b><br><span class="small muted">I stop saving anything new this session. I still use what you've already confirmed.</span></span><button class="btn ${S.paused?'':'ghost'}" id="pause" aria-pressed="${S.paused}">${S.paused?'Paused':'Pause'}</button></div>
+ <div class="sw"><span><b>Don't use my memory</b><br><span class="small muted">For this session, Home and answers ignore your saved personal context: goals, preferences and earlier conversation, including what's sent to live AI. Account data, your active work (tasks, drafts) and the guidance level in the header still apply. Nothing is deleted.</span></span><button class="btn ${S.noUse?'':'ghost'}" id="nouse" aria-pressed="${!!S.noUse}">${S.noUse?'Ignoring':'Ignore'}</button></div>
+ ${personal||'<div class="muted" style="margin:10px 0">Nothing remembered about you.</div>'}
+ <div class="small muted" style="margin-top:6px">Dashed items are guesses. I don't use them until you confirm them. Goals have a check-in date so old priorities don't steer today's answers.</div>
+ <div class="mi" style="margin-top:10px"><div class="v">Conversation history</div><div class="src">${S.invs.length} investigation${S.invs.length===1?'':'s'} with their conversations. Kept 90 days in the product (simulated here). Used to follow up in your brief. Deleting conversations doesn't delete your memory, tasks or pins.</div><div class="acts"><button id="clrH">Delete conversations</button></div></div>
+ <div class="row">${S.wipeQ?`<span class="small">This permanently deletes your personal memory and question history. It can't be undone.</span><button class="btn" id="wipe2">Yes, forget everything</button><button class="btn ghost" id="wipeN">Cancel</button>`:'<button class="btn ghost" id="wipe">Forget everything about me</button>'}</div>
+ <h3 class="dsec" id="m-work">2. Your work <span class="small muted">· from your activity</span></h3>
+ <div class="small muted" style="margin-bottom:6px">Tasks, drafts and agent runs you started. This is work history, not personal memory: it stays when you clear memory, and you manage it in Tasks.</div>
+ ${S.acts.length?S.acts.map(a=>`<div class="mi"><div class="v">${a.what}</div><div class="src">${a.who} · ${a.st}</div></div>`).join(''):'<div class="muted">No open work.</div>'}
+ <h3 class="dsec">3. Account settings <span class="small muted">· set by your admin, the whole team sees these</span></h3>${TEAM.map(t=>`<div class="mi"><div class="src">${t[0]}</div><div class="v">${t[1]}</div></div>`).join('')}
+ </div>`}
+
+/* ---------- snackbar: short-lived notices, kept out of the conversation ---------- */
+let toastT;
+function toast(h){S.toast=h;clearTimeout(toastT);toastT=setTimeout(()=>{if(S){S.toast=null;$('toast').hidden=true}},9000)}
+/* ---------- render ---------- */
+function render(){
+ document.querySelectorAll('#segP button').forEach(b=>b.setAttribute('aria-pressed',S.sc.startsWith(b.dataset.p)));
+ document.querySelectorAll('#segV button').forEach(b=>b.setAttribute('aria-pressed',S.sc.endsWith(b.dataset.v)));
+ document.querySelectorAll('#dial button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.l===S.level));
+ $('hello').innerHTML=hello();$('thread').innerHTML=threadH();
+ {const was=$('asst').hidden;$('asst').hidden=!S.panel;$('asst').classList.toggle('anim',was&&!!S.panel)}document.body.classList.toggle('asst-open',!!S.panel);$('pRecent').setAttribute('aria-pressed',S.pview==='recent');
+ $('recent').hidden=S.pview!=='recent';$('thread').hidden=S.pview==='recent';
+ $('recent').innerHTML=`<h4 class="rh">Your investigations</h4><div class="small muted" style="margin-bottom:8px"><b>In progress</b>: still investigating. <b>Action pending</b>: a linked task or draft isn't done. <b>Answered</b>: question answered, nothing ongoing. <b>Completed</b>: you marked it done with nothing left open. <b>Closed</b>: you stopped investigating, but a linked task is still open. Only the first two show on Home. Each keeps its full conversation. Resuming shows your earlier answers as they were, then refreshes the data and says what changed. Kept 90 days in the product (admin can change this); in this prototype, history lives in this page only.</div>`+(S.invs.length?S.invs.map(i=>`<button class="ri" data-resume="${i.id}"><span><b>${esc(i.title)}</b><br><span class="small muted">${esc(i.status)} · ${i.msgs.filter(m=>m.k!=='sys').length} messages</span></span><span class="small muted">${esc(i.updated)}</span></button>`).join(''):'<div class="muted">No investigations yet.</div>')+'<button class="btn ghost" data-newinv="1" style="margin-top:10px">New investigation</button>';
+ 
+ {const cv=S.invs.find(i=>i.id===S.cur);$('pTitle').textContent=cv&&S.pview==='chat'?cv.title:'Ask BrightEdge';$('pTitle').title=$('pTitle').textContent;$('pIntro').innerHTML=S.pview!=='chat'?'':cv&&S.thread.length?`<div class="invh"><span class="ms">manage_search</span><div><div class="small" style="color:var(--primary);font-weight:500">${cv.started==='Today'&&cv.msgs.filter(m=>m.k==='u').length<=1?'Investigation started':'Investigation'}</div><b>${esc(cv.title)}</b><div class="small muted">${esc(cv.status)} · started ${cv.started==='Today'?'today':esc(cv.started)} · stays in Investigations when you close this panel</div></div><button class="rcpt" style="margin-left:auto;white-space:nowrap" data-done="${cv.id}">${cv.status==='Completed'||cv.status==='Closed'?'Reopen':cv.status==='Action pending'?'Close investigation':'Mark complete'}</button></div>`:S.thread.length?'':`<div class="muted" style="margin:4px 0 10px">New investigation. Answers come from your account's latest snapshot (${SNAP}). Pin a command result as a live view, or save any answer as an insight.</div>`}
+ $('cards').innerHTML=cards();sugsFor($('q').value);{const cv=S.panel&&S.pview==='chat'&&S.thread.length&&S.invs.find(i=>i.id===S.cur);$('askCtx').hidden=!S.panel;$('askCtx').innerHTML=cv?`<span class="ms">forum</span><span>Follow-ups go to <b>${esc(cv.title)}</b> on the right. <button class="rcpt" data-newinv="1">Start a new investigation</button></span>`:S.panel?'<span class="ms">forum</span><span>Type here. Answers appear on the right.</span>':'';
+ $('q').placeholder=cv?'Ask a follow-up':S.panel?'Ask a new question':S.level==='direct'?'Ask anything, or type / for commands':'Ask BrightEdge anything, e.g. How are we doing in AI search?'}
+ const lt=$('liveT');const st=!LIVE?'off':AI;lt.textContent={ready:'Live AI: connected',connecting:'Live AI: connecting…',failed:'Live AI: unavailable',off:'Scripted (your choice)'}[st];
+ $('aiNote').textContent={ready:'Typed questions are answered by Claude, using only this account\'s data.',connecting:'Until it connects, typed questions get scripted answers, labelled "Scripted demo answer".',failed:AIERR+' Typed questions get scripted answers, labelled "Scripted demo answer".',off:'Typed questions get scripted answers. Switch back to use live AI.'}[st];
+ $('aiPill').textContent=st==='ready'?'Live AI':'Scripted';$('aiPill').className='aipill '+(st==='ready'?'on':'off');$('fabL').textContent=(S.sc.startsWith('dani')?'Dani':'Sam')+' · '+(S.sc.endsWith('first')?'First visit':'Returning');lt.setAttribute('aria-pressed',LIVE);
+ const tt=$('toast');tt.hidden=!S.toast;if(S.toast)tt.innerHTML=`<span>${S.toast}</span><button class="tx" data-tx="1" aria-label="Dismiss">×</button>`;
+ 
+ $('drawer').innerHTML=drawer();document.body.classList.toggle('open',S.open);$('drawer').setAttribute('aria-hidden',!S.open);
+ window.claude?.hot?.snapshot?.(()=>S)}
+
+function go(sc){S=fresh(sc);const mini=sc.startsWith('dani');$('nav').classList.toggle('mini',mini);$('app').classList.toggle('mini',mini);if(location.hash!=='#'+sc)history.replaceState(null,'','#'+sc);render();document.querySelector('.main').scrollTop=0}
+
+
+/* ---------- live AI (Claude via the page's sample capability) ---------- */
+let SAMPLE=null,LIVE=true,AI='connecting',AIERR='';
+const aiFail=(msg)=>{SAMPLE=null;AI='failed';AIERR=msg;if(S)render()};
+if(!window.claude?.use)aiFail('Live AI is only available when this prototype is opened in Claude.');
+else window.claude.use('sample').then(x=>{SAMPLE=x;AI='ready';AIERR='';if(S)render()},e=>aiFail(e&&e.code==='not_granted'?'Permission for live AI wasn\'t given.':'Live AI couldn\'t connect.'));
+setTimeout(()=>{if(AI==='connecting')aiFail('Live AI didn\'t respond.')},12000);
+const strip=h=>{const d=document.createElement('div');d.innerHTML=h;return d.textContent.replace(/\s+/g,' ').trim()};
+const DATA=`ACCOUNT: oracle.com (BrightEdge test account). Week of 13 Dec 2026 vs 6 Dec 2026. 51 tracked AI prompts in 11 prompt groups; 5 AI engines.
+ENGINES (mentions %, change pts; citations %, change pts): ${ENG.map(e=>`${e[0]}: ${e[1]} (${e[2]>0?'+':''}${e[2]}); ${e[3]} (${e[4]>0?'+':''}${e[4]})`).join(' | ')}.
+SENTIMENT: 74.6% positive (-5.1), rest neutral, 0% negative. By engine positive: ChatGPT 57.7, Perplexity 44.4, Google AIO 52.9, Gemini 81.3, Google AI Mode 63.2.
+SHARE OF MIND (all engines, % of prompts mentioned): ${SOM.map(x=>x[0]+' '+x[1]).join(', ')}. ChatGPT: IBM 75, Google 63, Microsoft 63, Oracle 51, Amazon 45, SAP 29. Perplexity: IBM 57, Google 39, Oracle 37. Gemini: IBM 45, Google 35, Amazon 35, Oracle 33.
+MENTIONS TREND all engines, weekly 27 Sep to 13 Dec: 35.8, 41.4, 35.5, 38.0, 37.4, 36.0, 42.4, 41.9, 42.4, 41.4, 42.8, 42.6.
+PROMPT GROUPS (Oracle mention rate): Corporate Information 100%, Database Solutions 87%, Development and Programming 55%, Data Management and Analytics 54%, Cloud Solutions 52% (top brands there: Google, Amazon, IBM), Emerging Technologies ~68%, Customer Experience and Support 33%, Supply Chain Management ~20-40%, AI and Machine Learning ~25%, Infrastructure and IT Management ~0-6%.
+GAINS/LOSSES on ChatGPT this week: 3 gained (${GAIN.join('; ')}); 4 lost: ${LOSS.map(l=>`"${l[0]}" (now ${l[1]} mentioned)`).join('; ')}.
+TOP CITED DOMAINS (citation presence %): oracle.com 36.2 (+7.4), youtube.com 20.5, microsoft.com 20.3, linkedin.com 17.5, google.com 14.3, amazon.com 13.9, nist.gov 10.3, medium.com 9.8, ibm.com 7.8, quora.com 7.3, reddit.com 6.2. oracle.com cited 588 times, avg rank 7.7.
+AI RECOMMENDATIONS: 1,088 on-page recommendations. Top: oracle.com/cloud/what-is-paas has 1 AI citation vs ibm.com/think/topics/paas 9; missing topics: ${PAAS.join('; ')}. oracle.com/integration/what-is-data-integration 0 vs ibm.com data integration page 6. docs.oracle.com cross-cloud page 0 vs learn.microsoft.com 6. oracle.com/cloud/multicloud/what-is-multicloud 0 vs microsoft.com 4.
+SETUP GAPS: no Google keywords tracked (Share of Voice, SearchIQ, rank tiles empty); Google Search Console not connected; ContentIQ crawl blocked by the site (HTTP 403); no DataMind insights this week.
+BRIGHTEDGE MODULES to point to: AI Brand Presence (mentions, citations, sentiment, prompts, gains & losses, competitor matrix), AI Recommendations, Content Advisor (create, optimize draft, enhance page), Agent Builder (e.g. Weak Prompt FAQ Generator), AI Prompt Generation, AI Hyper Cube, Data Cube X, Instant, Share of Voice, Keyword Reporting, Tasks, Dashboards.`;
+function ctxBlock(){const who=S.sc.startsWith('dani')?'Dani, a digital marketer new to SEO and AI search (AEO)':'Sam, an SEO and AEO expert';
+ const visit=S.sc.endsWith('first')?'first visit':'returning user';const conf=S.noUse?[]:S.mem.filter(x=>!x.sug);
+ const m=S.noUse?'The user switched memory off for this session: do not use or suggest personal memory, and ignore earlier conversation.':S.paused?'Saving is paused (memory_suggestion must be null). You may still use this confirmed memory:\n'+(conf.map(x=>`${x.id} | ${x.type} | ${x.v}`).join('\n')||'(empty)'):'CONFIRMED MEMORY (id | type | value). Use only these; never present unconfirmed guesses as known:\n'+(conf.map(x=>`${x.id} | ${x.type} | ${x.v}`).join('\n')||'(empty)');
+ const w='WORK HISTORY (from product activity, id "work"):\n'+(S.acts.map(a=>`${a.what} | ${a.who} | ${a.st}`).join('\n')||'(none)');
+ return `USER: ${who}, ${visit}. Treat this as a starting assumption, not a fact.\nCURRENT GUIDANCE LEVEL: ${LT[S.level]}.\n${m}\n${w}`}
+const STYLE={guided:'Plain language for a marketer new to SEO and AI search. Define any term (mention, citation, prompt, AI Overview) in a few words the first time. Lead with what it means for them, then one clear next step. Max 110 words. No tables.',
+ balanced:'Short and clear. Numbers with a brief interpretation. Explain only unusual terms. Max 90 words.',
+ direct:'Expert register. Numbers first, deltas in points, no definitions, no pleasantries. "- " bullets allowed. Max 80 words.'};
+function livePrompt(q){const hist=S.noUse?'':S.thread.filter(m=>(m.k==='u'||m.k==='a'||m.ctx)&&!m.pending).slice(-7,-1).map(m=>(m.ctx?'Context the user started from: ':m.k==='u'?'User: ':'Assistant: ')+strip(m.h).slice(0,600)).join('\n');
+ return `You are the assistant on the BrightEdge home screen, a conversational SEO and AI-search (AEO) platform. Answer the user's question using ONLY the data below. If the data doesn't answer it, say so plainly and name the BrightEdge module where they could find it. Never invent numbers. You may make a clearly-labelled guess about causes ("likely"). Never forecast the impact of a fix as fact: call it a hypothesis to validate by re-measuring. Percentages are shares of tracked answers (51 prompts per engine, 5 engines); say so when it matters. A citation is a link or source reference in an AI answer, not a ranking.
+Write for the current guidance level: ${STYLE[S.level]}
+Use the user's memory where relevant (for example their goal or competitor focus) and list the ids you used.
+
+${DATA}
+
+${ctxBlock()}
+${hist?'\nRECENT CONVERSATION:\n'+hist:''}
+
+USER QUESTION: ${q}
+
+Also judge the question itself: "expert" if it uses precise SEO/AEO vocabulary or asks for granular cuts (e.g. share of voice, citation share by domain, prompt groups, SERP features, specific engines and date ranges); "novice" if it asks what basic terms mean or shows confusion; otherwise "none".
+${S.paused||S.noUse?'Memory saving is off for this session: memory_suggestion MUST be null.':'If the question reveals a lasting fact worth remembering (a goal, a focus area, a reporting need, a format preference) that is not already in memory, suggest it in under 12 words; else null.'}
+
+Reply with only JSON: {"answer": string (plain text; paragraphs separated by blank lines; "- " bullets allowed; no markdown headings, bold or tables), "expertise_signal": "expert"|"novice"|"none", "memory_suggestion": null | {"type": "Goals and focus"|"Preferences"|"Profile", "value": string}, "used_memory": [memory ids], "sources": [1-2 BrightEdge module names the numbers came from], "confidence": "high"|"medium"|"low" (low if you are guessing a cause or the data is thin)}`}
+function fmt(t){return String(t).trim().split(/\n\s*\n/).map(b=>{const ls=b.split('\n');return ls.every(l=>/^\s*[-•]\s/.test(l))?'<ul>'+ls.map(l=>'<li>'+esc(l.replace(/^\s*[-•]\s/,''))+'</li>').join('')+'</ul>':'<p>'+esc(b).replace(/\n/g,'<br>')+'</p>'}).join('')}
+let aiN=0;
+async function liveAsk(q){q=q.trim();if(!q)return;if(!S.panel)newInv();openPanel();addRecent(q);observe(q);S.thread.push({k:'u',h:esc(q)});const slot={k:'a',pending:true,live:true};S.thread.push(slot);render();scrollP();const S0=S,inv0=S.cur;
+ const stale=()=>{if(S!==S0)return true;if(S.cur!==inv0){slot.pending=false;slot.live=false;slot.h='<div class="small muted">You moved to another investigation before this answer arrived, so it was discarded. Ask again here to get it.</div>';render();return true}return false};
+ try{const r=await SAMPLE.json(livePrompt(q),{cache:false,modelTier:'quick'});if(stale())return;
+  if(!r||typeof r.answer!=='string')throw{code:'invalid_json'};
+  slot.pending=false;slot.q=q;slot.pin=true;slot.h='<div class="ans">'+fmt(r.answer)+'</div>';
+  slot.r=Array.isArray(r.used_memory)?r.used_memory.map(String).filter(i=>i==='work'||S.mem.some(m=>m.id===i&&!m.sug)):[];
+  slot.s=Array.isArray(r.sources)?r.sources.map(String).slice(0,2).join(', ').slice(0,80):'';
+  slot.c={high:'High',medium:'Medium',low:'Low'}[r.confidence]||'';
+  const sig=r.expertise_signal;
+  if(sig==='expert'||sig==='novice')sigScore(q,sig);
+  const ms=r.memory_suggestion;
+  if(ms&&typeof ms.value==='string'&&ms.value.trim()&&!S.paused&&!S.noUse){const ty=['Goals and focus','Preferences','Profile'].includes(ms.type)?ms.type:'Preferences';const id='ai'+(++aiN);addMem(mem(id,ty,ms.value.trim().slice(0,120),'Suggested from your question',1));toast(`Worth remembering? "${esc(ms.value.trim().slice(0,120))}" <button class="rcpt" data-hl="${id}">Review it</button>`)}
+ }catch(e){if(stale())return;const c=e&&e.code;
+  if(['not_granted','sampling_disabled','not_declared','capability_disabled','capability_removed'].includes(c))aiFail(c==='not_granted'?'Permission for live AI wasn\'t given.':'Live AI is switched off for this prototype.');
+  autoExpert(q);
+  const a=answer(q);slot.pending=false;slot.live=false;slot.h=a.h;slot.r=a.r;slot.s=a.s;slot.c=a.c;
+  slot.note=(c==='rate_limited'?'Live AI is busy or at its usage limit, so that was a scripted answer. Try again in a minute.':c==='not_granted'?'Live AI wasn\'t allowed, so this and later typed questions get scripted answers.':'Live AI couldn\'t answer, so that was a scripted answer.')}
+ render();scrollP()}
+
+
+/* ---------- left navigation (mirrors the BrightEdge app) ---------- */
+const NAV=[['Home','home'],['Dashboards','stacks'],
+ ['#AI Catalyst'],['AI Brand Presence','hub',['Overview','Mentions','Citations','Sentiment','Prompts','Competitor Matrix','Settings']],['AI Prompt Generation','auto_fix'],['AI Recommendations','tips_and_updates',['On-Page Recommendations','Social Opportunities','Publisher Opportunities','Sentiment Opportunities']],
+ ['#Research'],['AI Hyper Cube','deployed_code',['Research Domain or URL','Compare Brands']],['Data Cube X','view_in_ar',['Research Domain or URL','Compare Domains or URLs','Research Keywords']],['Instant','language',['Overview','Bulk Keyword Volume','Conversational Keyword Ideas','Real Time Rankings','AI Brand Presence','Opportunity Forecasting','Ranked Keywords','Active Backlinks','Agentic Site Audit','Page Speed Performance','Core Web Vitals','YouTube Rankings','Images','Amazon']],['SearchIQ','troubleshoot'],['Market Insights','conversion_path'],['Advanced Dashboards','monitoring'],['Opportunity Forecasting','speed'],['Share of Voice','donut_large'],['Backlinks Analysis','add_link'],['Saved For Later','bookmark'],
+ ['#Action'],['Recommendations','recommend'],['Content Advisor','edit_note',['Create Content','Optimize Draft','Enhance Page']],['ContentIQ Site Audit','plagiarism'],['Tasks','task_alt'],['Agent Builder','smart_toy'],
+ ['#Reports'],['Keyword Reporting','key'],['Google Search Console (GSC) Report','manage_search'],['Search Volume','bar_chart'],['Site Report','description']];
+$('navList').innerHTML=NAV.map((n,i)=>n[0][0]==='#'?`<h4>${n[0].slice(1)}</h4>`:`<button class="it${i===0?' on':''}" data-nav="${i}" ${n[2]?'aria-haspopup="true" aria-expanded="false"':''} title="${n[0]}"><span class="ms">${n[1]}</span><span class="lbl">${n[0]}</span>${n[2]?'<span class="ms chev">chevron_right</span>':''}</button>`).join('');
+function closeFly(){$('fly').hidden=true;document.querySelectorAll('.nav .it[aria-expanded=true]').forEach(b=>b.setAttribute('aria-expanded','false'))}
+function mockNav(n){if(!S)return;toast(`Prototype: this would open <b>${esc(n)}</b>. Only Home is built here.`);render()}
+$('nav').addEventListener('click',e=>{const A=e.target.closest('a');if(A){e.preventDefault();const h=A.closest('.fly')?.querySelector('h5')?.textContent.replace(/^\S+/,'')||'';mockNav((h?h.trim()+' › ':'')+A.textContent.trim());closeFly();return}const b=e.target.closest('[data-nav]');
+ if(b){const n=NAV[b.dataset.nav];if(!n[2]){closeFly();if(n[0]!=='Home')mockNav(n[0]);return}const open=b.getAttribute('aria-expanded')==='true';closeFly();if(open)return;
+  b.setAttribute('aria-expanded','true');const f=$('fly');f.innerHTML=`<h5><span class="ms">${n[1]}</span>${n[0]}</h5>`+n[2].map(x=>`<a href="#">${x}</a>`).join('');f.hidden=false;
+  const r=b.getBoundingClientRect(),nr=$('nav').getBoundingClientRect();f.style.top=Math.max(8,Math.min(r.top-nr.top-8,nr.height-f.offsetHeight-8))+'px';return}
+ if(e.target.closest('#navCol')){closeFly();$('nav').classList.toggle('mini');$('app').classList.toggle('mini')}});
+document.addEventListener('click',e=>{if(!e.target.closest('#nav'))closeFly()});
+addEventListener('keydown',e=>{if(e.key==='Escape')closeFly()});
+$('navList').addEventListener('scroll',closeFly);
+
+/* ---------- events ---------- */
+$('segP').onclick=e=>{const p=e.target.dataset.p;if(p)go(p+'-'+S.sc.split('-')[1])};
+$('segV').onclick=e=>{const v=e.target.dataset.v;if(v)go(S.sc.split('-')[0]+'-'+v)};
+$('reset').onclick=()=>go(S.sc);
+const helpOpen=o=>{$('helpP').hidden=!o;$('helpB').setAttribute('aria-expanded',o);if(o)$('helpX').focus()};
+$('helpB').onclick=()=>helpOpen($('helpP').hidden);$('helpX').onclick=()=>{helpOpen(false);$('helpB').focus()};
+addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('helpP').hidden){helpOpen(false);$('helpB').focus()}});
+document.addEventListener('click',e=>{if(!$('helpP').hidden&&!e.target.closest('#helpP,#helpB'))helpOpen(false)});
+$('menuB').onclick=()=>{const o=!$('app').classList.contains('navopen');$('app').classList.toggle('navopen',o);$('menuB').setAttribute('aria-expanded',o)};
+document.addEventListener('click',e=>{if($('app').classList.contains('navopen')&&!e.target.closest('#nav,#menuB')){$('app').classList.remove('navopen');$('menuB').setAttribute('aria-expanded',false)}});
+/* keep keyboard focus inside the memory drawer while it is open */
+addEventListener('keydown',e=>{if(e.key!=='Tab'||!S.open)return;const f=[...$('drawer').querySelectorAll('button,input,select,summary,[tabindex]')].filter(x=>!x.disabled&&x.offsetParent!==null);if(!f.length)return;const a=f[0],z=f[f.length-1];
+ if(!$('drawer').contains(document.activeElement)){e.preventDefault();a.focus()}else if(e.shiftKey&&document.activeElement===a){e.preventDefault();z.focus()}else if(!e.shiftKey&&document.activeElement===z){e.preventDefault();a.focus()}});
+const demoOpen=o=>{$('demoP').hidden=!o;$('fab').setAttribute('aria-expanded',o)};
+$('fab').onclick=()=>demoOpen($('demoP').hidden);$('demoX').onclick=()=>{demoOpen(false);$('fab').focus()};
+addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('demoP').hidden){demoOpen(false);$('fab').focus()}});
+document.addEventListener('click',e=>{if(!$('demoP').hidden&&!e.target.closest('#demoP,#fab'))demoOpen(false)});
+$('dial').onclick=e=>{const l=e.target.dataset.l;if(l&&l!==S.level){setLevel(l,'You changed this')}};
+$('memBtn').onclick=()=>{S.open=true;S.hl=null;render();$('dx')?.focus()};
+$('scrim').onclick=()=>{S.open=false;render();$('memBtn').focus()};
+const submitQ=v=>{if(!v.trim())return;if(LIVE&&AI==='ready'&&SAMPLE&&v.trim()[0]!=='/')liveAsk(v);else ask(v)};
+$('askF').onsubmit=e=>{e.preventDefault();const q=$('q').value;$('q').value='';if(!(S.panel&&S.pview==='chat'&&S.thread.length))newInv();else S.pview='chat';submitQ(q);sugsFor('');$('q').focus()};
+$('pClose').onclick=()=>{S.panel=false;render();$('q').focus()};
+$('pNew').onclick=()=>{newInv();S.pview='chat';render();$('q').focus()};
+$('pRecent').onclick=()=>{S.pview=S.pview==='recent'?'chat':'recent';render()};
+addEventListener('keydown',e=>{if(e.key==='Escape'&&S.panel&&!S.open&&$('demoP').hidden){S.panel=false;render()}});
+$('q').addEventListener('input',e=>sugsFor(e.target.value));
+$('liveT').onclick=()=>{LIVE=!LIVE;render()};
+addEventListener('keydown',e=>{if(e.key==='Escape'&&S.open){S.open=false;render();$('memBtn').focus()}});
+document.body.addEventListener('click',e=>{const t=e.target.closest('button');if(!t)return;const d=t.dataset;
+ if(d.q){if(!(S.panel&&S.pview==='chat'&&S.thread.length))newInv();S.pview='chat';submitQ(d.q);return}
+ if(d.lvl!==undefined&&t.dataset.lvl){S.step.lvlc=1;const l=d.lvl;S.level=l;S.levelS=l;updMem('lvA','AI search: '+LT[l],'You chose this on your first visit');updMem('lvS','Google search: '+LT[l],'You chose this on your first visit');toast(`${LT[l]} it is. This sets how much I explain, not what I assume you know. Change it anytime with Guidance.`);render();return}
+ if(t.dataset.prob!==undefined){const k=d.prob;S.step.prob=k||null;if(k){addMem(mem('focus','Goals and focus','Focus: '+PROBS[k].replace(/^My /,'').toLowerCase(),'From your choice today',1))}render();return}
+ if(t.id==='clrH'){S.invs=[];newInv();toast('Conversations deleted. Your memory, tasks and pinned items are unchanged, and your brief won\'t follow up on past questions.');render();return}
+ if(d.int){S.step.intent=d.int;
+  if(d.int==='expert'){addMem(mem('sig','Guidance','Asked to skip the basics','You told me',0));setLevel('direct','From your choice','you asked to skip the basics')}
+  else if(d.int==='fix'){S.step.prob=null}
+  else{addMem(mem('goal0','Goals and focus','Get oriented in search and AI visibility','You chose this today'));toast('Got it. I\'ll keep explanations on and start with the basics.')}
+  render();return}
+ if(d.why){const w=$('w-'+d.why);if(w){w.hidden=!w.hidden;S.clicksWhy++}return}
+ if(d.hl){S.open=true;S.hl=d.hl;render();$('m-'+d.hl)?.scrollIntoView({block:'center'});return}
+ if(d.fb){const n=Math.max(0,Math.min(2,lvl()+(d.fb==='up'?1:-1)));if(LN[n]!==S.level){setLevel(LN[n],'From your feedback on an answer',`you said an answer was too ${d.fb==='up'?'basic':'technical'}`)}else{toast('Thanks. Already at the '+(d.fb==='up'?'most direct':'most guided')+' level.');render()}return}
+ const g=d.go;if(g){
+  if(g==='draft')S.step.paas='draft';if(g==='cancel')S.step.paas=null;if(g==='whythis')S.step.whythis=!S.step.whythis;
+  if(g==='send'){S.step.paas='sent';addAct({id:'paas',what:'Update the PaaS page with 4 missing topics',who:'Content team',st:'Sent today',res:'Baseline: 1 AI link (IBM: 9). First check in 7 days.'})}
+  if(g==='next2'){ask('What should I do next?');return}
+  if(g==='memY'){S.step.memq=1;addMem(mem('goal','Goals and focus','Improve Oracle\'s AI search visibility','You said yes today',0,{exp:'31 Mar 2027'}));toast('Saved to memory. You can edit or delete it anytime under "What I remember".')}
+  if(g==='pai'){S.step.pai=1;addAct({id:'pai',what:'Update the data integration page with 2 missing topics',who:'Content team',st:'Sent today',res:'Baseline: 0 AI links (IBM: 6). First check in 7 days.'})}
+  if(g==='memN'){S.step.memq=1;toast('OK, I won\'t keep it.')}
+  if(g==='kw'){S.setup.kw='done';addAct({id:'kw',what:'Track 25 Google keywords',who:'You',st:'Added today',res:'Rankings fill in within a week',mock:1})}
+  if(g==='gsc'){S.setup.gsc='req';toast('Opens Settings › Integrations › Google Search Console (mock). I\'ll mark it done once data arrives.');addAct({id:'gsc',what:'Connect Google Search Console',who:'You',st:'Started in Settings',res:'Waiting for first data'})}
+  if(g==='gscR'){S.setup.gsc='req';addAct({id:'gsc',what:'Connect Google Search Console',who:'Google admin',st:'Requested today',res:'Waiting on admin'})}
+  if(g==='ipR'){S.setup.ip='req';addAct({id:'ip',what:'Allow BrightEdge crawler (2 IPs)',who:'IT team',st:'Requested today',res:'Waiting on IT'})}
+  if(g==='agent')runAgent();
+  if(g==='resume')toast('Opens Content Advisor at the PaaS draft, topic 3 of 4 (mock).');
+  if(g==='snooze'){S.step.snz=1;toast('Hidden for 2 weeks. Tell me why so I suggest better: <button class="rcpt" data-snzr="Not a priority right now">Not a priority</button> · <button class="rcpt" data-snzr="Someone else owns this">Someone else owns it</button> · <button class="rcpt" data-go="unsnooze">Undo</button>')}
+  if(g==='unsnooze'){S.step.snz=0;S.toast=null}
+  if(g==='sfix'){S.step.sfix=1;addAct({id:'sfix',what:'Content Advisor draft: /cloud/what-is-paas, 4 missing topics',who:'You',st:'Draft opened today',res:'Baseline: 1 citation vs IBM 9'});toast('Opens Content Advisor with the 4 missing topics pre-filled (mock). Added to your tracker.')}
+  if(g==='d2'){S.step.d2=1;addAct({id:'d2',what:'Update the data integration page with 2 missing topics',who:'Content team',st:'Sent today',res:'Baseline: 0 AI links (IBM: 6). First check in 7 days.'})}if(g==='vp')S.step.vp=1;
+  if(g==='copy'){navigator.clipboard?.writeText(VPTXT(1)).then(()=>$('cpy').textContent='Copied',()=>$('cpy').textContent='Copy blocked here');return}
+  if(g==='nudgeY'){S.step.nudge=1;const p=S.mem.find(m=>m.id==='pref');if(p)p.sug=false;setLevel('balanced','From your answer to my question','you asked for fewer explanations');return}
+  if(g==='nudgeN'){S.step.nudge=1;toast('Keeping explanations on. I won\'t ask again for a month.')}
+  render();return}
+ if(d.tx){S.toast=null;render();return}
+ if(d.undo){if(S.undo){const f=S.undo.from;S.undo=null;S.noAuto=true;S.mem=S.mem.filter(m=>m.id!=='sig'&&m.id!=='sig2');S.level=f;updMem('lvA','AI search: '+LT[f],'You undid an automatic change');toast(`Back to ${LT[f]}. I won't switch on my own again this session; the Guidance control above is always yours.`)}render();return}
+ if(d.open){toast(`Prototype: in the product this opens <b>${esc(d.open)}</b> with the same filters.`);render();return}
+ if(d.csv){const tb=t.closest('.msg,.card')?.querySelector('table');if(tb){const csv=[...tb.rows].map(r=>[...r.cells].map(c=>'"'+c.textContent.trim().replace(/"/g,'""')+'"').join(',')).join('\n');navigator.clipboard?.writeText(csv).then(()=>{t.textContent='Copied'},()=>{t.textContent='Copy blocked here'})}return}
+ if(d.pin){pinIt(d.pin);render();return}
+ if(d.unpin){S.pins.splice(+d.unpin,1);toast('Unpinned. Any investigation it came from is still in Investigations.');render();return}
+ if(d.follow){newInv();ask(d.follow);return}
+ if(d.ctx!==undefined&&t.dataset.ctx!==''){const p=S.pins[+d.ctx];if(!p)return;newInv();const view=p.kind==='view',a=view?cmd(p.q):p,ti=view?pinTitle(p.q):p.q;
+  const v={id:'n'+Date.now(),title:'Follow-up: '+ti,status:'In progress',started:'Today',updated:'Today',snap:view?'week of 13 Dec':p.snap,sum:'',links:'From a pinned '+(view?'view':'insight'),qs:[],msgs:S.thread};S.invs.unshift(v);S.cur=v.id;
+  S.thread.push({k:'sys',ctx:1,h:`<b>Started from your ${view?'live view':'saved insight'}</b> “${esc(ti)}” (${view?'latest snapshot, '+SNAP:'answered '+esc(p.at)+', data '+esc(p.snap)}):<div class="ans" style="margin:6px 0">${a.h}</div>I'll use this as context. What would you like to investigate next?`});
+  S.panel=true;S.pview='chat';render();$('q').focus();return}
+ if(d.resume){resumeInv(d.resume);return}
+ if(d.done){const v=S.invs.find(i=>i.id===d.done);if(v){if(v.status==='Completed'||v.status==='Closed'){v.status=v.qs.length>1||v.links?'In progress':'Answered';toast('Reopened.')}else if(v.status==='Action pending'){v.status='Closed';v.updated='Today';toast('Investigation closed. It leaves Continue your work, but its linked task is still open in your actions list until it\'s done.')}else{v.status='Completed';v.updated='Today';toast('Marked complete. It leaves Continue your work and stays in Investigations.')}}render();return}
+ if(d.newinv){newInv();S.panel=true;S.pview='chat';render();$('q').focus();return}
+ if(d.rerun){const v=S.invs.find(i=>i.id===d.rerun);if(v){S.cur=v.id;S.thread=v.msgs;ask(v.qs[0],'Re-run on the latest snapshot. Your earlier answer is kept above for comparison.')}return}
+ if(d.task){const cv=S.invs.find(i=>i.id===S.cur);if(cv){cv.status='Action pending';cv.links=(cv.links?cv.links+' · ':'')+'1 task'}const n=S.acts.length+1;addAct({id:'task'+n,what:'Follow up: '+esc(d.task),who:'You',st:'Task created today',res:'—'});toast('Task created. It\'s in your actions list on Home and closes when you mark it done.');render();return}
+ if(d.snzr){addMem(mem('snz','Preferences','Skipped a page fix: '+d.snzr.toLowerCase(),'From your "Not now", today',1));S.toast=null;toast('Thanks. Noted as a suggestion in What I remember.');render();return}
+ if(d.scope){const m=S.mem.find(x=>x.id===d.scope);if(m){m.scope=m.scope==='team'?'me':'team'}render();return}
+ if(d.renew){const m=S.mem.find(x=>x.id===d.renew);if(m){m.exp='30 Jun 2027';m.src+=' · renewed by you'}render();return}
+ if(t.id==='dx'){S.open=false;render();$('memBtn').focus();return}
+ if(d.more){S.step.more=!t.parentElement.open;return}
+ if(t.id==='pause'){S.paused=!S.paused;render();return}
+ if(t.id==='wipe'){S.wipeQ=1;render();$('wipe2')?.focus();return}
+ if(t.id==='wipeN'){S.wipeQ=0;render();return}
+ if(t.id==='nouse'){S.noUse=!S.noUse;toast(S.noUse?'Ignoring your memory this session. Home now shows what anyone on the account would see.':'Using your memory again.');render();return}
+ if(t.id==='wipe2'){S.wipeQ=0;S.mem=[];S.invs=[];newInv();S.undo=null;S.level='balanced';S.levelS='balanced';toast('Forgot your personal memory and conversation history. Your work and the account settings are unchanged. Guidance is back to Balanced.');render();return}
+ if(d.me){S.edit=d.me;render();$('ev')?.focus();return}
+ if(d.mc){S.edit=null;render();return}
+ if(d.ms){const m=S.mem.find(x=>x.id===d.ms),v=$('ev').value.trim();if(m&&v){m.v=v;m.src='You edited this';m.sug=false;const l=LN.find(l=>v.includes(LT[l]));if(l&&m.id==='lvA')S.level=l;if(l&&m.id==='lvS')S.levelS=l}S.edit=null;render();return}
+ if(d.md){const k=S.mem.findIndex(x=>x.id===d.md);if(k>=0){S.memUndo={m:S.mem[k],k,lv:[S.level,S.levelS]};toast(`Deleted “${esc(S.mem[k].v)}”. Home no longer uses it. <button class="rcpt" data-mundo="1">Undo</button>`)}S.mem=S.mem.filter(x=>x.id!==d.md);if(d.md==='lvA')S.level='balanced';if(d.md==='lvS')S.levelS='balanced';render();return}
+ if(d.offer){S.toast=null;if(d.offer==='no'){S.step.offerNo=1;S.esc=0;S.mem=S.mem.filter(m=>m.id!=='sig');toast('Keeping it as it is. I won\'t ask again this session.');render();return}
+  const m=S.mem.find(x=>x.id==='sig');if(m&&d.offer==='direct'){m.sug=false;m.src+=' · you accepted'}S.esc=0;setLevel(d.offer,'From your answer to my question',d.offer==='direct'?'you asked for less explanation':'you asked for more explanation');return}
+ if(d.mundo){const u=S.memUndo;if(u){S.mem.splice(u.k,0,u.m);[S.level,S.levelS]=u.lv;S.memUndo=null}S.toast=null;render();return}
+ if(d.ms===undefined&&d.mc===undefined&&d.mcomp){if(d.mcomp==='y'){addMem(mem('comp','Goals and focus','Monitoring '+d.who+' as a key competitor','You confirmed this today, after asking about '+d.who+' several times'));toast(`Saved. Your brief now watches ${esc(d.who)} first. Review it in What I remember.`)}else{S.step.compNo=1;toast('OK, I won\'t suggest that again.')}render();return}
+ if(d.ma){const m=S.mem.find(x=>x.id===d.ma);if(m){m.sug=false;m.src+=' · confirmed by you'}render();return}
+});
+addEventListener('hashchange',()=>{const h=location.hash.slice(1);if(SC[h]&&h!==S.sc)go(h)});
+const start=d=>{const h=location.hash.slice(1);if(d&&d.sc&&SC[d.sc]&&d.invs){S=d;const v=S.invs.find(i=>i.id===S.cur);if(v)v.msgs=S.thread;render()}else go(SC[h]?h:'dani-first')};
+window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data);
+}
+</script>
+</body>
+</html>
